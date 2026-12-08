@@ -1,6 +1,6 @@
 # Sprachassistent – ausgewählte Kernbausteine
 
-Dieses Verzeichnis enthält einen kleinen, unveränderten Quellcode-Ausschnitt des experimentellen Sprachassistenten: Erkennung und Zuschnitt eines Aktivierungsworts sowie Normalisierung eines Intent-Objekts. Es ist **nicht** der vollständige Assistent; Sprachaufnahme, Modelle, Netzwerkserver, Konfigurationen und Daten sind nicht enthalten.
+Zusätzlich ist ein [bereinigter Snapshot weiterer Sprachassistenten-Module](expanded/README.md) verfügbar. Dieser umfasst unter anderem Audio-, Modell- und Netzwerkkomponenten; die dort dokumentierten Datenschutz- und Sicherheitsgrenzen sind zu beachten.
 
 ## Inhalt
 

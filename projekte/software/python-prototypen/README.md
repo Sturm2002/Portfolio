@@ -8,7 +8,7 @@ Ein mehrteiliges Experiment für einen sprachgesteuerten Assistenten. Die gesich
 
 **Status:** Prototyp; ein vollständiger Ende-zu-Ende-Lauf wurde für diese Beschreibung nicht getestet. Externe Modelle und Bibliotheken sind keine Eigenentwicklungen.
 
-## Geodatenexperiment – Spotter
+## [Geodatenexperiment – Spotter](spotter/README.md)
 
 Ein Python-Experiment verarbeitet GeoJSON und untersucht geometrische Beziehungen von Flächen, unter anderem im Zusammenhang mit Parkflächen und Wohngebieten. Zum Einsatz kommen GeoPandas und Shapely; der Quelltext verweist auf OpenStreetMap-Daten und deren ODbL-Lizenz.
 
