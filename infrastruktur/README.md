@@ -40,7 +40,7 @@ Die Bestandsaufnahme vom 8. Dezember 2026 zeigt die folgenden Gäste. Der angege
 
 Die lokale Windows-Installation und eine separate Ubuntu-VM im Homelab werden dort näher beschrieben.
 
-## Service-Integration
+## [Service-Integrator und Hermes-Homelab-Plugin](service-integration/README.md)
 
 Ein Python-Prototyp untersucht die abgestimmte Dokumentation und Integration von Diensten, darunter Reverse Proxy, DNS und Infrastrukturinventar. Er trennt lesende Planung von ausdrücklich aktivierten Änderungen und sieht Prüfungen und Rücklesen vor.
 
