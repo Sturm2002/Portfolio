@@ -1,5 +1,7 @@
 # Hermes Agent – lokale und virtualisierte Umgebung
 
+**Umgezogen:** Die aktuelle Beschreibung befindet sich im Bereich [AI / Hermes](../../AI/hermes/README.md).
+
 [Hermes Agent](https://hermes-agent.nousresearch.com/docs/) ist ein Open-Source-KI-Agentenframework von Nous Research. Es verbindet Sprachmodelle mit Werkzeugen für Aufgaben wie Recherche, Dateiverarbeitung und Entwicklung. Wiederverwendbare Skills und dauerhafte Erinnerungen können dabei helfen, Arbeitsabläufe und Kontext über Sitzungen hinweg zu nutzen; welche Werkzeuge verfügbar sind, hängt von der jeweiligen Installation und ihren Berechtigungen ab.
 
 ## Lokale Installation
