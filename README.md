@@ -4,6 +4,7 @@ Eine Auswahl persönlicher Arbeiten und technischer Entwicklungsprojekte aus Sof
 
 ## Themen
 
+- [AI: Agenten, Plugins und Anwendungsfälle](AI/README.md)
 - [Software und Fertigungswerkzeuge](projekte/software/README.md)
 - [Elektronik und Embedded](projekte/elektronik/README.md)
 - [Homelab und Infrastruktur](infrastruktur/README.md)
