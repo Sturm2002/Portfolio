@@ -8,7 +8,7 @@ Die Gesprächshistorie belegt durchgeführte Läufe, aber auch Unterbrechungen u
 
 ## Sprachassistent-Prototyp
 
-Ein älteres [Python-Sprachassistentenprojekt](../../projekte/software/python-prototypen/README.md#sprachassistent--jarvis) untersucht Sprachverarbeitung, Absichtserkennung und die Anbindung eines lokalen Sprachmodells. Ein aktueller vollständiger Funktionsnachweis liegt für diese Übersicht nicht vor.
+Ein älteres [Python-Sprachassistentenprojekt](../voice-assistant/README.md) untersucht Sprachverarbeitung, Absichtserkennung und die Anbindung eines lokalen Sprachmodells. Ausgewählte Kernbausteine sind mit Offline-Tests veröffentlicht; ein aktueller vollständiger Funktionsnachweis liegt nicht vor.
 
 ## Lokale KI-Triage
 
