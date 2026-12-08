@@ -1,6 +1,6 @@
 # Anwendungsfälle und zeitgesteuerte Abläufe
 
-## Recherche und Bewertung von Angeboten
+## [Zu verschenken: Recherche und Bewertung von Angeboten](zu-verschenken/README.md)
 
 Ein zeitgesteuerter Recherche-Workflow untersucht öffentliche Kleinanzeigen auf potenziell nützliche Angebote. Dabei werden Relevanz, Zustand, möglicher Reparaturaufwand und Abholung berücksichtigt. Ein Desktop-Panel und Benachrichtigungen ergänzen den Workflow; Verkäufer werden nicht automatisch kontaktiert.
 
