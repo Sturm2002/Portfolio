@@ -1,5 +1,9 @@
 # Elektronik und Embedded
 
+## [CANKIT – modulares Fahrzeugelektronik-Projekt](cankit/README.md)
+
+Ein geschlossenes Projekt für CAN-vernetzte Fahrzeugmodule und Bedienkonzepte. Das Portfolio enthält eine Beschreibung, aber keinen CANKIT-Quellcode.
+
 ## Automotive-Mono-Verstärker
 
 Entwurfsstudie für einen 12-V-Class-D-Autoverstärker mit KiCad-Schaltungsentwicklung, Untersuchungen zur Integration der Leistungsstufe und automatisierten Prüfungen von Netzlisten. Die angestrebte Leistung von 1.500 W ist ein **Entwurfsziel**, kein nachgewiesener Messwert.
