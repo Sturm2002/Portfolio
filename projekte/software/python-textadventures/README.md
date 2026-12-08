@@ -2,7 +2,7 @@
 
 Zwei ältere Experimente mit textbasierten Spielen zeigen einen anderen Schwerpunkt als die kurzen Arcade-Skripte: Zustandsverwaltung, Objekte und spielerische Abläufe in der Konsole.
 
-## Loost
+## [Loost](loost/README.md)
 
 Ein textbasiertes Adventure mit Karte, Inventar, ausrüstbaren Gegenständen, Tränken, Gegnern und Kampfsystem. Die ursprüngliche Projektbeschreibung bezeichnet es als eingestellt und weist auf ein nicht richtig funktionierendes Erfahrungspunktesystem hin. Es wird hier als historisches Lernprojekt vorgestellt, nicht als abgeschlossenes Spiel.
 
