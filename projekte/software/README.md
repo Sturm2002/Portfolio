@@ -6,7 +6,7 @@ Experimenteller Workflow für die Vorbereitung gefräster Leiterplatten: Gerber-
 
 **Status:** Prototyp. Die vorhandene Dokumentation unterscheidet simulierte Tests von einer Prüfung an einer realen Maschine; eine Fertigungsfreigabe ist daraus nicht abzuleiten.
 
-## Enterprise Suite
+## [Enterprise Suite](enterprise-suite/README.md)
 
 Lokaler Prototyp für mandantenfähige Geschäftsanwendungen mit NestJS, TypeScript und PostgreSQL. Untersucht werden unter anderem Identitätsprüfung, Mandantentrennung auf Datenbankebene, transaktionales Audit und ein begrenzter browserbasierter Arbeitsbereich.
 
