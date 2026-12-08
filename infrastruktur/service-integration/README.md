@@ -22,4 +22,4 @@ Eine konkrete Verbindung zwischen beiden Teilen besteht beim **Caddy-Adapter**: 
 - Die Integrationen und Tests sind unterschiedlich weit entwickelt. Das vollständige Deployment ist **nicht live als Ende-zu-Ende-Ablauf qualifiziert**; die Dokumentation nennt weitere Voraussetzungen und offene Prüfungen.
 - Weder das Plugin noch der Integrator sind unabhängig sicherheitsgeprüft. Zugangsdaten, produktive Konfigurationen, Journale und Schlüssel gehören nicht in dieses Portfolio.
 
-Dieses Repository enthält zunächst eine Projektbeschreibung, nicht den Quellcode oder produktive Betriebsdaten.
+[Ausgewählte Quellcode-Bausteine mit Offline-Tests](source/README.md) sind enthalten. Produktive Betriebsdaten und der vollständige Integrator sind nicht veröffentlicht.
