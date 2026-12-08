@@ -12,4 +12,4 @@ Eine konkrete Verbindung zum separat entwickelten Service-Integrator besteht bei
 
 Eine weitere Hermes-Erweiterung stellt Werkzeuge für Infrastrukturinventar, IP-Scan und Serviceplanung bereit. Bei der dokumentierten Prüfung war das Plugin auf lesende beziehungsweise planende Abläufe beschränkt; eine fehlende Ping-Antwort ist kein Nachweis, dass eine Adresse frei ist. Der historische Nachweis bestätigt nicht automatisch den aktuellen Zustand.
 
-Diese Seite beschreibt Integrationsarbeit und Prototypen. Hermes selbst sowie die genannten Infrastrukturprodukte stammen von ihren jeweiligen Projekten. Quellcode, Konfigurationen und Zugangsdaten dieser Plugins werden hier nicht veröffentlicht.
+Diese Seite beschreibt Integrationsarbeit und Prototypen. Hermes selbst sowie die genannten Infrastrukturprodukte stammen von ihren jeweiligen Projekten. Ein [isolierter Caddy-Prüfbaustein mit Quellcode und synthetischen Tests](caddy-screening/README.md) ist verfügbar. Der übrige Quellcode, Konfigurationen und Zugangsdaten dieser Plugins werden hier nicht veröffentlicht.
