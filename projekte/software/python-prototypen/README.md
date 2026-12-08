@@ -1,6 +1,6 @@
 # Weitere Python-Prototypen
 
-Diese Auswahl beschreibt ältere oder experimentelle Projektstände aus dem lokalen Python-Archiv. Es wurden für diese Übersicht weder Quellcode noch Datensätze, Konfigurationen oder Aufzeichnungen veröffentlicht. Herkunft einzelner Bestandteile, Mitwirkende und Veröffentlichungsrechte sind nicht vollständig geprüft.
+Diese Auswahl beschreibt ältere oder experimentelle Projektstände aus dem lokalen Python-Archiv. Für einzelne Projekte stehen kuratierte Quellcode-Ausschnitte bereit; Datensätze, persönliche Konfigurationen und Aufzeichnungen sind nicht enthalten.
 
 ## Sprachassistent – Jarvis
 
@@ -20,6 +20,6 @@ Ein mehrteiliges Spielprojekt mit Modulen für Spielfiguren, Gegner, Räume und 
 
 **Status:** Historischer Prototyp; Code, verwendete Medien und mögliche Miturheberschaft müssten vor einer Veröffentlichung einzeln geprüft werden.
 
-## Fahrzeug-Infotainment-Konzept
+## [Fahrzeug-Infotainment-Konzept](fahrzeug-dashboard/README.md)
 
 Ein angehaltenes Python-Vorhaben für eine Fahrzeugoberfläche mit Ideen für Infotainment, Anzeigeinstrumente und Head-up-Display. Es wird als Konzept und Experiment eingeordnet, nicht als fertiggestellte oder im Fahrzeug geprüfte Lösung.
