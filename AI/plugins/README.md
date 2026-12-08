@@ -8,8 +8,8 @@ Eine konkrete Verbindung zum separat entwickelten Service-Integrator besteht bei
 
 [Ausführliche technische Einordnung](../../infrastruktur/service-integration/README.md)
 
-## LAN-Infrastruktur-Plugin
+## [LAN-Infrastruktur-Plugin](lan-infrastruktur/README.md)
 
 Eine weitere Hermes-Erweiterung stellt Werkzeuge für Infrastrukturinventar, IP-Scan und Serviceplanung bereit. Bei der dokumentierten Prüfung war das Plugin auf lesende beziehungsweise planende Abläufe beschränkt; eine fehlende Ping-Antwort ist kein Nachweis, dass eine Adresse frei ist. Der historische Nachweis bestätigt nicht automatisch den aktuellen Zustand.
 
-Diese Seite beschreibt Integrationsarbeit und Prototypen. Hermes selbst sowie die genannten Infrastrukturprodukte stammen von ihren jeweiligen Projekten. Ein [isolierter Caddy-Prüfbaustein mit Quellcode und synthetischen Tests](caddy-screening/README.md) ist verfügbar. Der übrige Quellcode, Konfigurationen und Zugangsdaten dieser Plugins werden hier nicht veröffentlicht.
+Diese Seite beschreibt Integrationsarbeit und Prototypen. Hermes selbst sowie die genannten Infrastrukturprodukte stammen von ihren jeweiligen Projekten. Quellcode-Ausschnitte sind für das LAN-Plugin und einen [isolierten Caddy-Prüfbaustein mit synthetischen Tests](caddy-screening/README.md) verfügbar. Produktive Konfigurationen und Zugangsdaten sind nicht enthalten.
