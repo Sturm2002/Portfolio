@@ -8,4 +8,4 @@ Eine Auswahl persönlicher Arbeiten und technischer Entwicklungsprojekte aus Sof
 - [Elektronik und Embedded](projekte/elektronik/README.md)
 - [Homelab und Infrastruktur](infrastruktur/README.md)
 
-Dieses Repository enthält zunächst ausschließlich Projektbeschreibungen. Quelldateien, Konfigurationen und Fertigungsdaten werden nur nach gesonderter Prüfung und Freigabe ergänzt. Einzelne Projekte bauen auf Arbeiten Dritter auf; entsprechende Hinweise stehen bei den Projekten.
+Dieses Repository enthält ausgewählte Projektbeschreibungen und geprüfte historische Python-Skripte. Weitere Quelldateien, Konfigurationen und Fertigungsdaten werden nur nach gesonderter Prüfung und Freigabe ergänzt. Einzelne Projekte bauen auf Arbeiten Dritter auf; entsprechende Hinweise stehen bei den Projekten.
