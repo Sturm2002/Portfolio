@@ -12,6 +12,6 @@ Lokaler Prototyp für mandantenfähige Geschäftsanwendungen mit NestJS, TypeScr
 
 **Status:** Entwicklung und lokale Verifikation; kein vollständiges ERP und keine Produktionsfreigabe.
 
-## Kleine Programmierprojekte
+## [Python-Klassiker: Spiele und Algorithmen](python-klassiker/README.md)
 
-Eine Sammlung von Lern- und Experimentierprojekten, darunter Spiele in Python und eine Visualisierung des Josephus-Problems. Einige Programme sind unvollständig oder enthalten bekannte Fehler.
+Historische Python-Lernprojekte mit Quellcode, darunter Spiele und eine Visualisierung des Josephus-Problems. Einige Programme sind unvollständig oder enthalten bekannte Fehler.
