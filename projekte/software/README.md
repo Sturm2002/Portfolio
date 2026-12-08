@@ -1,6 +1,6 @@
 # Software und Fertigungswerkzeuge
 
-## PCB Studio / PCB-CAM
+## [CNC PCB Slicer / PCB Studio](pcb-studio/README.md)
 
 Experimenteller Workflow für die Vorbereitung gefräster Leiterplatten: Gerber- und Bohrdaten werden für Kandidaten-Fräsjobs und Vorschauen verarbeitet. Eine Oberfläche unterstützt die Betrachtung von Werkzeugwegen und GRBL-Abläufen.
 
