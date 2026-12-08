@@ -1,0 +1,7 @@
+name: lan-infrastruktur
+version: '1.0.0'
+description: Lokales LAN-Inventar, Ping-Scan und Infrastrukturplanung.
+provides_tools:
+  - lan_inventar
+  - lan_ip_scan
+  - lan_service_plan
