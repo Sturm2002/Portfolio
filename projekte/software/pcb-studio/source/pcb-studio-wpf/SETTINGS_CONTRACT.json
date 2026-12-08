@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "settings": {
+    "isolation_contour_count": {
+      "unit": "count",
+      "default": 1,
+      "min": 1,
+      "max": 8,
+      "status": "implemented_review_only",
+      "cli": "--isolation-contour-count (alternative review planner)",
+      "reason": "Maximum certified perimeter/isolation lanes per tool-fit component; omissions are recorded when topology cannot fit all requested lanes."
+    },
+    "review_estimates_by_operation": {
+      "unit": "boolean",
+      "default": false,
+      "status": "implemented_review_only",
+      "cli": null,
+      "reason": "Groups existing feed-only NC review estimates by operation instead of tool; no CAM or NC change."
+    },
+    "isolation_passes_per_side": {
+      "unit": "count",
+      "default": 1,
+      "min": 1,
+      "max": 8,
+      "status": "implemented_backend_review",
+      "cli": "--isolation-passes-per-side",
+      "reason": "Single-cutter review NC; serialized copper and incremental sweep audit; machine and connected entry remain unqualified."
+    },
+    "isolation_radial_step_mm": {
+      "unit": "mm",
+      "default": 0.15,
+      "min": 0.01,
+      "max": 2,
+      "status": "implemented_backend_review",
+      "cli": "--isolation-radial-step-mm",
+      "reason": "Single-cutter review NC; serialized copper and incremental sweep audit; machine and connected entry remain unqualified."
+    },
+    "isolation_finish_allowance_mm": {
+      "unit": "mm",
+      "default": 0,
+      "min": 0,
+      "max": 0.3,
+      "status": "implemented_backend_review",
+      "cli": "--isolation-finish-allowance-mm",
+      "reason": "Single-cutter review NC; serialized copper and incremental sweep audit; machine and connected entry remain unqualified."
+    },
+    "isolation_finish_repeats": {
+      "unit": "count",
+      "default": 0,
+      "min": 0,
+      "max": 2,
+      "status": "implemented_backend_review",
+      "cli": "--isolation-finish-repeats",
+      "reason": "Single-cutter review NC; serialized copper and incremental sweep audit; machine and connected entry remain unqualified."
+    },
+    "pocket_candidate_min_area_mm2": {
+      "unit": "mm²",
+      "default": 1,
+      "min": 0.01,
+      "max": 1000000,
+      "status": "active_review_only",
+      "cli": "--min-area-mm2 (candidate discovery only)",
+      "reason": "Saved review filter; does not enable clearing or alter NC without explicit selection."
+    },
+    "pocket_pattern_index": {
+      "unit": "enum: 0 straight, 1 concentric",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "status": "active_review_only",
+      "cli": "--pocket-strategy (on explicit clearing request)",
+      "reason": "Saved review strategy; omitted/default uses straight; no automatic cutting."
+    },
+    "pocket_explicit_polygon_only": {
+      "unit": "boolean",
+      "default": false,
+      "status": "active_review_only",
+      "cli": "--pocket-clear",
+      "reason": "Opt-in explicit side-tagged target only; serialized NC audit, no machine qualification."
+    },
+    "pocket_overlap_percent": {
+      "unit": "percent",
+      "default": 40,
+      "min": 10,
+      "max": 80,
+      "status": "active_review_only",
+      "cli": "--pocket-overlap-percent",
+      "reason": "Explicit pocket review NC only."
+    },
+    "pocket_max_depth_mm": {
+      "unit": "mm",
+      "default": 0.1,
+      "min": 0.01,
+      "max": 0.5,
+      "status": "active_review_only",
+      "cli": "--pocket-max-depth-mm",
+      "reason": "Explicit pocket depth step review NC only."
+    },
+    "sacrificial_copper_min_area_mm2": {
+      "unit": "mm²",
+      "default": 0,
+      "min": 0,
+      "max": 1000000,
+      "status": "active_review_only",
+      "cli": "--sacrificial-copper-min-area-mm2",
+      "reason": "Disabled at zero. If no selected tool fits a positive gap, locally trims only the larger copper component when that component meets this area threshold; review-only NC."
+    },
+    "outline_feed_mm_min": {
+      "unit": "mm/min",
+      "default": 220,
+      "min": 1,
+      "max": 750,
+      "status": "implemented",
+      "cli": "--outline-feed",
+      "reason": "Overrides outline NC only; omitted flag retains legacy --feed.",
+      "label": "Kontur-Vorschub (mm/min)"
+    },
+    "drill_feed_z_mm_min": {
+      "unit": "mm/min",
+      "default": 40,
+      "min": 1,
+      "max": 500,
+      "status": "implemented",
+      "cli": "--drill-feed",
+      "reason": "Overrides drilling NC only; omitted flag retains legacy --plunge.",
+      "label": "Bohr-Vorschub Z (mm/min)"
+    },
+    "finish_feed_xy_mm_min": {
+      "unit": "mm/min",
+      "default": 100,
+      "min": 1,
+      "max": 750,
+      "status": "implemented_backend_review",
+      "cli": "--finish-feed",
+      "reason": "Overrides XY feed only for existing second-cutter residual contours; requires explicit fine cutter. Omitted/default UI value preserves legacy NC. Does not create a distinct finishing pass; machine unqualified."
+    },
+    "spindle_spinup_s": {
+      "unit": "s",
+      "default": 0,
+      "min": 0,
+      "max": 15,
+      "status": "review-only",
+      "cli": "--spindle-spinup-s",
+      "reason": "Bounded GRBL G4 P dwell after each M3; timed delay is not spindle-ready feedback or machine qualification."
+    },
+    "outline_pass_depth_mm": {
+      "unit": "mm",
+      "default": 0.2,
+      "min": 0.02,
+      "max": 1,
+      "status": "active_review_only",
+      "cli": "--outline-pass-depth-mm",
+      "reason": "Absent preserves legacy single pass; explicit value emits repeated tab-preserving contour passes, no machine qualification."
+    },
+    "ramp_angle_deg": {
+      "unit": "degrees",
+      "default": 0,
+      "min": 0,
+      "max": 5,
+      "status": "blocked",
+      "cli": "--ramp-angle-deg",
+      "reason": "Nonzero fails closed: no certified swept entry or serialized XYZ motion audit."
+    },
+    "drill_retract_above_surface_mm": {
+      "unit": "mm",
+      "default": 2,
+      "min": 0.5,
+      "max": 10,
+      "status": "implemented_backend_review",
+      "cli": "--drill-retract-above-surface-mm",
+      "reason": "Optional peck-only intermediate retract at fixed XY. Board top work Z=0; must be >= configured safe Z; final retract and every XY move remain at safe Z. Omitted/default UI value preserves legacy NC. Fixture and machine remain unqualified."
+    },
+    "drill_peck_depth_mm": {
+      "unit": "mm",
+      "default": 0,
+      "min": 0,
+      "max": 2,
+      "nonzero_min": 0.001,
+      "status": "implemented_backend_review",
+      "cli": "--drill-peck-depth-mm",
+      "reason": "Drill-only full safe-Z retract between fixed-XY depth increments; machine/fixture/chip evacuation unqualified. Omitted/zero retains legacy NC."
+    },
+    "uv_pad_clearance_mm": {
+      "unit": "mm",
+      "default": 0,
+      "min": 0,
+      "max": 2,
+      "status": "implemented_existing",
+      "cli": "--uv-pad-clearance-mm"
+    },
+    "uv_mask_margin_mm": {
+      "unit": "mm",
+      "default": 2,
+      "min": 0,
+      "max": 15,
+      "status": "implemented_existing",
+      "cli": "--mask-margin"
+    },
+    "uv_flip_x": {
+      "unit": "boolean",
+      "default": false,
+      "status": "implemented_existing",
+      "cli": "--flip-x"
+    },
+    "fixture_obstacle_allowance_xy_mm": {
+      "unit": "mm",
+      "default": 0,
+      "min": 0,
+      "max": 5,
+      "status": "conditional",
+      "cli": "--fixture-obstacle-allowance-xy-mm",
+      "reason": "Only affects certified measured fixture jog ordering; no fixture means no ordering, not motion approval."
+    },
+    "tool_change_confirmation": {
+      "unit": "manual-only",
+      "default": "manual",
+      "status": "blocked",
+      "cli": null,
+      "reason": "Sender handshake cannot be inferred from NC."
+    },
+    "nc_validation_tolerance_mm": {
+      "unit": "mm",
+      "default": 0.01,
+      "min": 0.001,
+      "max": 0.1,
+      "status": "active_review_only",
+      "cli": "audit_real_board_nc.py --diagnostic-tolerance-mm (post-generation independent NC audit)",
+      "reason": "Only near-copper diagnostic reporting changes; fixed hard collision guard is invariant."
+    },
+    "fine_optimizer_max_contour_points": {
+      "unit": "count",
+      "default": 512,
+      "min": 3,
+      "max": 1024,
+      "status": "active_review_only",
+      "cli": "--fine-optimizer-max-contour-points",
+      "reason": "Two-cutter fine contour shortening eligibility only; default omitted preserves legacy NC. Does not change collision or coverage guards; machine unqualified.",
+      "label": "Feinkontur Optimierung: maximale Punkte"
+    }
+  }
+}

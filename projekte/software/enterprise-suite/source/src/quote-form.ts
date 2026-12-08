@@ -1,0 +1,13 @@
+import {escapeHtml as e} from './workspace.js';
+export function quoteForm(tenant:string,csrf:string,products:any[],draft:any={},editing=false,message='',picker=''){
+ const lines=draft.lines??[{product_id:products[0]?.id??'',quantity:'',unit_price:''}];
+ const hidden=(k:string,v:any)=>`<input type="hidden" name="${k}" value="${e(String(v??''))}">`;
+ const input=(k:string,label:string,v:any)=>`<label for="${k}">${label}</label><input id="${k}" name="${k}" value="${e(String(v??''))}" maxlength="40" required>`;
+ return `${message?`<p role="alert">${e(message)}</p>`:''}<form method="post" action="${editing?'/quotes/edit':'/quotes'}">${hidden('tenant',tenant)}${hidden('csrf',csrf)}${editing?hidden('quote',draft.id)+hidden('expectedVersion',draft.expectedVersion??draft.row_version):input('quote_number','Angebotsnummer',draft.quote_number)+['legal_entity_id','customer_id','currency'].map(k=>hidden(k,draft[k])).join('')}${picker}${lines.map((l:any,i:number)=>{const catalog=[...products];if(l.product_id&&!catalog.some(p=>p.id===l.product_id))catalog.push(l.product_snapshot??{id:l.product_id,name:l.product_id});return `<fieldset><legend>Position ${i+1}</legend><label for="product_id_${i}">Artikel oder Leistung${i?' '+(i+1):''}</label><select id="product_id_${i}" name="product_id_${i}">${catalog.map(p=>`<option value="${e(p.id)}"${p.id===l.product_id?' selected':''}>${e(p.product_number??'')} ${e(p.name??'')} (${e(p.base_unit??'')})</option>`).join('')}</select>${input('quantity_'+i,'Menge'+(i?' '+(i+1):''),l.quantity)}${input('unit_price_'+i,'Einzelpreis netto'+(i?' '+(i+1):''),l.unit_price)}<button name="action" value="remove:${i}" formnovalidate>Position ${i+1} entfernen</button></fieldset>`;}).join('')}<button name="action" value="add" formnovalidate>Position hinzufügen</button><button name="action" value="save">${editing?'Änderungen speichern':'Entwurf anlegen'}</button></form>`;
+}
+export function formLines(v:URLSearchParams){
+ if(v.has('product_id'))return [{product_id:v.get('product_id'),quantity:v.get('quantity'),unit_price:v.get('unit_price')}];
+ if([...v.keys()].some(k=>/^(product_id|quantity|unit_price)_/.test(k)&&! /^(product_id|quantity|unit_price)_(0|[1-9][0-9]?)$/.test(k)))throw Error();
+ const ids=[...v.keys()].filter(k=>/^product_id_\d+$/.test(k));if(ids.length<1||ids.length>50||[...v.keys()].filter(k=>/^(product_id|quantity|unit_price)_/.test(k)).length!==ids.length*3)throw Error();
+ return ids.map((_,i)=>{const fields=['product_id','quantity','unit_price'];if(fields.some(k=>v.getAll(k+'_'+i).length!==1||(v.get(k+'_'+i)?.length??0)>40))throw Error();return Object.fromEntries(fields.map(k=>[k,v.get(k+'_'+i)]));});
+}

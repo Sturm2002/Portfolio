@@ -1,0 +1,6 @@
+import {escapeHtml as e} from './workspace.js';
+export function searchForm(path:string,tenant:string,q:Record<string,string>,key:'role'|'kind'){
+ const choices=key==='role'?[['customer','Kunde'],['supplier','Lieferant']]:[['goods','Waren'],['service','Leistungen']];
+ return '<form method="get" action="'+path+'"><input type="hidden" name="tenant" value="'+e(tenant)+'"><label for="q">Nummer oder Name suchen</label><input id="q" name="q" maxlength="100" value="'+e(q.q??'')+'"><label for="filter-'+key+'">'+(key==='role'?'Rolle':'Art')+'</label><select id="filter-'+key+'" name="'+key+'"><option value="">Alle</option>'+choices.map(([v,l])=>'<option value="'+v+'"'+(q[key]===v?' selected':'')+'>'+l+'</option>').join('')+'</select><label for="filter-status">Status</label><select id="filter-status" name="status">'+[['all','Alle'],['active','Aktiv'],['inactive','Inaktiv']].map(([v,l])=>'<option value="'+v+'"'+((q.status??'all')===v?' selected':'')+'>'+l+'</option>').join('')+'</select><input type="hidden" name="limit" value="'+e(q.limit??'50')+'"><button>Suchen</button></form><p>Wörtliche Teilzeichenfolge in Nummer oder Name (Groß-/Kleinschreibung nach PostgreSQL). Keine unscharfe Suche.</p>';
+}
+export function nextSearch(path:string,tenant:string,q:Record<string,string>,cursor:string){return e(path+'?'+new URLSearchParams({tenant,...q,cursor}).toString());}

@@ -14,4 +14,4 @@ Die Enterprise Suite ist ein Entwicklungsprojekt für eine gemeinsame, modular k
 
 Die Projektdokumentation beschreibt Tests mit isolierten PostgreSQL-Datenbanken sowie ausgewählte Browser- und Identitätstests. Ein vorhandener Bericht dokumentiert unter anderem Konkurrenz, Timeouts, Rollback und Integritätsabweichungen bei Migrationen. Diese Nachweise stammen aus früheren Läufen; für diese Portfolioseite wurden die Tests nicht erneut ausgeführt und sie ersetzen keine unabhängige Sicherheitsprüfung.
 
-Es handelt sich um Entwicklungs- und Testumgebungen. Die Projektdateien, Backups, Geschäftsdaten, Zugangsdaten und internen Testberichte werden in diesem Portfolio nicht veröffentlicht.
+Ein [kuratierter Quellcode-Snapshot](source/) umfasst Anwendung, Migrationen und Tests. Backups, Geschäftsdaten, Zugangsdaten, lokale Bereitstellungskonfiguration und interne Testberichte sind nicht enthalten. Die Tests setzen teilweise eine separat eingerichtete isolierte PostgreSQL-Datenbank voraus. Abhängigkeiten stehen unter ihren jeweiligen Lizenzen; für den Projekt-Snapshot wird keine gesonderte Lizenz erteilt.

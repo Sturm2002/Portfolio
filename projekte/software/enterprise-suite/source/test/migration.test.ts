@@ -1,0 +1,64 @@
+import {readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {Pool} from 'pg';
+import {spawn} from 'node:child_process';
+import {randomBytes} from 'node:crypto';
+import {adminUrl,runtimeUrl} from './database.js';
+for(const withOrder of [false,true])test(withOrder?'pre-status order upgrade preserves content and audit with truthful DRAFT zero baseline':'pre-release quote upgrade preserves original content revisions and audits without invented approvals',async()=>{
+ const admin=new Pool({connectionString:adminUrl}),name='suite_test_'+randomBytes(6).toString('hex');await admin.query(`CREATE DATABASE ${name}`);const url=new URL(adminUrl);url.pathname='/'+name;const c=new Pool({connectionString:url.toString()});
+ try{await c.query('CREATE TABLE schema_migrations(version text PRIMARY KEY)');const root=new URL(import.meta.url.endsWith('.ts')?'../db/':'../../db/',import.meta.url);for(const version of ['001-foundation','002-rls','003-configuration','004-configuration-settings','005-legal-entity-provenance','006-audit-provenance-match','007-membership-management','008-operator-provisioning','009-self-discovery','010-discovery-bound','011-business-partners','012-partner-revisions','013-partner-baseline','014-products','015-sales-quotes','016-quote-revisions']){await c.query(await readFile(new URL(version+'.sql',root),'utf8'));await c.query('INSERT INTO schema_migrations VALUES($1)',[version]);}
+ const tenant=randomUUID(),entity=randomUUID(),customer=randomUUID(),product=randomUUID(),quote=randomUUID();await c.query("INSERT INTO tenants VALUES($1,'Pre-release quote')",[tenant]);const modules=['core','legal_entities','business_partners','products','sales_quotes'].map(id=>({id,version:'1.0.0'}));await c.query("INSERT INTO configuration_releases(tenant_id,version,modules,actor) VALUES($1,1,$2,'original')",[tenant,JSON.stringify(modules)]);await c.query("INSERT INTO legal_entities(tenant_id,id,name,configuration_source,configuration_version) VALUES($1,$2,'Old seller','published',1)",[tenant,entity]);await c.query("INSERT INTO business_partners(tenant_id,id,partner_number,display_name,roles,configuration_version) VALUES($1,$2,'C','Old customer',ARRAY['customer'],1)",[tenant,customer]);await c.query("INSERT INTO products(tenant_id,id,product_number,name,kind,base_unit,configuration_version) VALUES($1,$2,'P','Old service','service','HUR',1)",[tenant,product]);await c.query("INSERT INTO sales_quotes(tenant_id,id,quote_number,legal_entity_id,customer_id,issuer_snapshot,customer_snapshot,currency,total_net,calculation_version,configuration_version) VALUES($1,$2,'OLD',$3,$4,'{}','{}','EUR',1.00,'line-half-up-v1',1)",[tenant,quote,entity,customer]);await c.query("INSERT INTO sales_quote_lines VALUES($1,$2,1,$3,'{}',1,1,1.00)",[tenant,quote,product]);await c.query("INSERT INTO sales_quote_audit(tenant_id,id,actor,action,resource_id,configuration_version) VALUES($1,gen_random_uuid(),'original','sales_quote.created',$2,1)",[tenant,quote]);await c.query("INSERT INTO quote_revisions(tenant_id,quote_id,version,snapshot,actor,configuration_version) VALUES($1,$2,2,$3,'editor',1)",[tenant,quote,JSON.stringify({lines:[{position:1,product_id:product,product_snapshot:{},quantity:'2',unit_price:'1',line_total:'2.00'}],total_net:'2.00',issuer_snapshot:{},customer_snapshot:{},currency:'EUR',calculation_version:'line-half-up-v1'})]);await c.query('UPDATE sales_quotes SET row_version=2 WHERE tenant_id=$1 AND id=$2',[tenant,quote]);const tables=['sales_quotes','sales_quote_lines','sales_quote_audit','quote_revisions'],before:any={};for(const t of tables){before[t]=(await c.query('SELECT * FROM '+t)).rows;if(t==='sales_quotes')delete before[t][0].status;}
+ if(withOrder){for(const version of ['017-quote-release','018-sales-orders']){await c.query(await readFile(new URL(version+'.sql',root),'utf8'));await c.query('INSERT INTO schema_migrations VALUES($1)',[version]);}await c.query("INSERT INTO configuration_releases(tenant_id,version,modules,actor) VALUES($1,2,$2,'original-order')",[tenant,JSON.stringify([...modules,{id:'sales_orders',version:'1.0.0'}])]);const release=randomUUID(),order=randomUUID();await c.query("INSERT INTO quote_releases(tenant_id,quote_id,id,content_version,snapshot,actor,configuration_version) SELECT tenant_id,quote_id,$3,version,snapshot,'original-release',1 FROM quote_revisions WHERE tenant_id=$1 AND quote_id=$2",[tenant,quote,release]);await c.query("INSERT INTO sales_orders(tenant_id,id,order_number,source_quote_id,source_quote_version,source_release_id,snapshot,configuration_version) SELECT tenant_id,$3,'OLD-ORDER',quote_id,content_version,id,snapshot,2 FROM quote_releases WHERE tenant_id=$1 AND quote_id=$2",[tenant,quote,order]);await c.query("INSERT INTO sales_order_lines SELECT tenant_id,$3,position,product_id,product_snapshot,quantity,unit_price,line_total FROM sales_quote_lines WHERE tenant_id=$1 AND quote_id=$2",[tenant,quote,order]);await c.query("INSERT INTO sales_order_audit(tenant_id,id,actor,action,resource_id,configuration_version) VALUES($1,gen_random_uuid(),'original-order','sales_order.created',$2,2)",[tenant,order]);for(const t of ['sales_orders','sales_order_lines','sales_order_audit','quote_releases']){tables.push(t);before[t]=(await c.query('SELECT * FROM '+t)).rows;}}
+ for(let i=0;i<2;i++){const child=spawn(process.execPath,['dist/scripts/migrate.js','--adopt-existing-checksums'],{env:{...process.env,ADMIN_DATABASE_URL:url.toString(),ADMIN_DATABASE_URL_FILE:'',RUNTIME_PASSWORD:decodeURIComponent(new URL(runtimeUrl).password),RUNTIME_PASSWORD_FILE:''},stdio:'ignore'});assert.equal(await new Promise(r=>child.on('exit',r)),0);for(const t of tables){const rows=(await c.query('SELECT * FROM '+t)).rows;if(t==='sales_orders'){assert.equal(rows[0].current_status,'DRAFT');assert.equal(rows[0].current_status_version,0);delete rows[0].current_status;delete rows[0].current_status_version;}assert.deepEqual(rows,before[t]);}assert.equal((await c.query('SELECT * FROM quote_releases')).rowCount,withOrder?1:0);assert.equal((await c.query('SELECT * FROM sales_orders')).rowCount,withOrder?1:0);assert.equal((await c.query('SELECT * FROM order_status_events')).rowCount,0);assert.equal((await c.query('SELECT * FROM service_performance_events')).rowCount,0);}
+ }finally{await c.end();await admin.query(`DROP DATABASE ${name}`);await admin.end();}
+});
+test('pre-edit partner upgrade preserves baseline and creation audit without fabricating revision',async()=>{
+ const admin=new Pool({connectionString:adminUrl}),name='suite_test_'+randomBytes(6).toString('hex');await admin.query(`CREATE DATABASE ${name}`);const u=new URL(adminUrl);u.pathname='/'+name;const c=new Pool({connectionString:u.toString()});const tenant=randomUUID(),partner=randomUUID();
+ try{await c.query('CREATE TABLE schema_migrations(version text PRIMARY KEY)');for(const version of ['001-foundation','002-rls','003-configuration','004-configuration-settings','005-legal-entity-provenance','006-audit-provenance-match','007-membership-management','008-operator-provisioning','009-self-discovery','010-discovery-bound','011-business-partners']){const root=new URL(import.meta.url.endsWith('.ts')?'../db/':'../../db/',import.meta.url);await c.query(await readFile(new URL(version+'.sql',root),'utf8'));await c.query('INSERT INTO schema_migrations VALUES($1)',[version]);}
+ await c.query("INSERT INTO tenants VALUES($1,'Old partner')",[tenant]);await c.query(`INSERT INTO configuration_releases(tenant_id,version,modules,actor) VALUES($1,1,'[{"id":"core","version":"1.0.0"},{"id":"business_partners","version":"1.0.0"}]','original')`,[tenant]);await c.query("INSERT INTO business_partners VALUES($1,$2,'Old-1','Original',ARRAY['supplier'],1)",[tenant,partner]);await c.query("INSERT INTO partner_audit(tenant_id,id,actor,action,resource_id,configuration_version) VALUES($1,gen_random_uuid(),'original','business_partner.created',$2,1)",[tenant,partner]);const before=(await c.query('SELECT * FROM partner_audit')).rows;
+ for(let i=0;i<2;i++){const child=spawn(process.execPath,['dist/scripts/migrate.js','--adopt-existing-checksums'],{env:{...process.env,ADMIN_DATABASE_URL:u.toString(),ADMIN_DATABASE_URL_FILE:'',RUNTIME_PASSWORD:decodeURIComponent(new URL(runtimeUrl).password),RUNTIME_PASSWORD_FILE:''},stdio:'ignore'});assert.equal(await new Promise(r=>child.on('exit',r)),0);assert.deepEqual((await c.query('SELECT partner_number,display_name,roles,configuration_version,row_version FROM business_partners')).rows,[{partner_number:'Old-1',display_name:'Original',roles:['supplier'],configuration_version:1,row_version:1}]);assert.deepEqual((await c.query('SELECT * FROM partner_audit')).rows,before);assert.equal((await c.query('SELECT * FROM partner_revisions')).rowCount,0);}
+ }finally{await c.end();await admin.query(`DROP DATABASE ${name}`);await admin.end();}
+});
+for(const upgrade of [false,true]) test(`compiled migrations ${upgrade?'upgrade existing rows without invented provenance':'apply to an empty real database'} and are repeatable`, async()=>{
+  const admin=new Pool({connectionString:adminUrl});
+  const name='suite_test_'+randomBytes(6).toString('hex');
+  await admin.query(`CREATE DATABASE ${name}`);
+  const targetUrl=new URL(adminUrl);targetUrl.pathname='/'+name;
+  const target=new Pool({connectionString:targetUrl.toString()});
+  const tenant=randomUUID(),entity=randomUUID();
+  try {
+    if(upgrade) {
+    // Build an actual pre-provenance database, including an existing active v1.
+    await target.query('CREATE TABLE schema_migrations (version text PRIMARY KEY)');
+    for(const version of ['001-foundation','002-rls','003-configuration','004-configuration-settings']) {
+      const root=new URL(import.meta.url.endsWith('.ts')?'../db/':'../../db/',import.meta.url);
+      await target.query(await readFile(new URL(`${version}.sql`,root),'utf8'));
+      await target.query('INSERT INTO schema_migrations VALUES ($1)',[version]);
+    }
+    await target.query("INSERT INTO tenants VALUES ($1,'Preexisting')",[tenant]);
+    await target.query("INSERT INTO legal_entities VALUES ($1,$2,'Old entity')",[tenant,entity]);
+    await target.query("INSERT INTO audit_events (tenant_id,id,actor,action,resource_id) VALUES ($1,gen_random_uuid(),'old','legal_entity.created',$2)",[tenant,entity]);
+    await target.query("INSERT INTO configuration_releases (tenant_id,version,modules,actor) VALUES ($1,1,'[]','old')",[tenant]);
+    await target.query('INSERT INTO configuration_heads VALUES ($1,1)',[tenant]);
+    }
+    for(let i=0;i<2;i++) {
+      let output='';
+      const child=spawn(process.execPath,['dist/scripts/migrate.js','--adopt-existing-checksums'],{env:{...process.env,ADMIN_DATABASE_URL:targetUrl.toString(),ADMIN_DATABASE_URL_FILE:'',RUNTIME_PASSWORD:decodeURIComponent(new URL(runtimeUrl).password),RUNTIME_PASSWORD_FILE:''},stdio:['ignore','pipe','pipe']});
+      child.stdout.on('data',d=>output+=d);child.stderr.on('data',d=>output+=d);
+      assert.equal(await new Promise(resolve=>child.on('exit',resolve)),0,output);
+      const credentials=await target.query("SELECT rolpassword FROM pg_authid WHERE rolname='suite_runtime'");
+      assert.match(credentials.rows[0].rolpassword ?? '',/^SCRAM-SHA-256\$/,'migration must set authenticated runtime credentials');
+      const tables=await target.query("SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename IN ('tenants','memberships','legal_entities','audit_events','configuration_releases','configuration_heads','configuration_audit','membership_audit','operator_provision_requests','operator_provision_audit','business_partners','partner_audit')");
+      assert.equal(tables.rowCount,12,'compiled migration must actually apply SQL files');
+      assert.equal((await target.query('SELECT * FROM schema_migrations')).rowCount,32);
+      for(const table of ['purchase_orders','purchase_order_lines','purchase_order_audit','purchase_status_events']){assert.equal((await target.query('SELECT * FROM '+table)).rowCount,0);assert.equal((await target.query('SELECT relforcerowsecurity FROM pg_class WHERE relname=$1',[table])).rows[0].relforcerowsecurity,true);}
+      assert.equal((await target.query("SELECT count(*)::int AS n FROM pg_class WHERE relname IN ('products','product_audit') AND relrowsecurity AND relforcerowsecurity")).rows[0].n,2);
+      if(upgrade) for(const table of ['legal_entities','audit_events']) {
+        const rows=await target.query(`SELECT configuration_source,configuration_version,configuration_default FROM ${table}`);
+        assert.deepEqual(rows.rows,[{configuration_source:'legacy_unknown',configuration_version:null,configuration_default:null}]);
+      }
+    }
+  } finally { await target.end();await admin.query(`DROP DATABASE ${name}`);await admin.end(); }
+});

@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="WindowBrush" Color="#140D10"/>
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#1C1216"/>
+  <SolidColorBrush x:Key="PanelBrush" Color="#2B191F"/>
+  <SolidColorBrush x:Key="InputBrush" Color="#1A1014"/>
+  <SolidColorBrush x:Key="TextBrush" Color="#F9EAEB"/>
+  <SolidColorBrush x:Key="MutedBrush" Color="#C5A9AC"/>
+  <SolidColorBrush x:Key="BorderBrush" Color="#9B4852"/>
+  <SolidColorBrush x:Key="AccentBrush" Color="#FF3B4F"/>
+  <SolidColorBrush x:Key="HoverBrush" Color="#51232C"/>
+  <SolidColorBrush x:Key="SelectedBrush" Color="#762733"/>
+  <SolidColorBrush x:Key="DrillBadgeBrush" Color="#34325A"/>
+  <SolidColorBrush x:Key="DrillBadgeBorderBrush" Color="#9B9CE8"/>
+  <SolidColorBrush x:Key="MillBadgeBrush" Color="#633E27"/>
+  <SolidColorBrush x:Key="MillBadgeBorderBrush" Color="#E9A977"/>
+  <SolidColorBrush x:Key="DisabledBrush" Color="#34272A"/>
+  <SolidColorBrush x:Key="PreviewBackgroundBrush" Color="#1A1014"/>
+  <SolidColorBrush x:Key="PreviewGridBrush" Color="#2A9B4852"/>
+  <SolidColorBrush x:Key="PreviewFrameBrush" Color="#9B4852"/>
+  <SolidColorBrush x:Key="PreviewRulerBrush" Color="#E61C1216"/>
+  <SolidColorBrush x:Key="PreviewTickBrush" Color="#C5A9AC"/>
+  <SolidColorBrush x:Key="PreviewLabelBrush" Color="#F9EAEB"/>
+</ResourceDictionary>

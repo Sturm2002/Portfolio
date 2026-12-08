@@ -1,0 +1,12 @@
+<UserControl x:Class="Studio.Ui.ToolInventoryControl" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" MinHeight="190">
+  <StackPanel Margin="5">
+    <TextBlock Text="Werkzeugbestand · DEMO-Einträge nicht vorrätig" TextWrapping="Wrap"/>
+    <ComboBox x:Name="ToolList" SelectionChanged="ToolList_SelectionChanged" Margin="0,5"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Id}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+    <TextBlock Text="Fräser für CAM · Reihenfolge der Bearbeitung"/>
+    <ItemsControl x:Name="MillRows"><ItemsControl.ItemTemplate><DataTemplate><DockPanel Margin="0,3"><Button DockPanel.Dock="Right" Content="−" Click="RemoveMill_Click" Tag="{Binding}"/><ComboBox ItemsSource="{Binding Available}" SelectedItem="{Binding Selected, Mode=TwoWay}" SelectionChanged="MillRow_Changed" MinWidth="180"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Id}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox></DockPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+    <Button Content="+ Fräser hinzufügen" Click="AddMill_Click" HorizontalAlignment="Left" Margin="0,4"/>
+    <TextBlock x:Name="Details" TextWrapping="Wrap" Margin="0,5"/>
+    <WrapPanel><Button Content="Bestand −" Click="Decrease_Click" Margin="0,0,5,0"/><Button Content="Bestand +" Click="Increase_Click"/></WrapPanel>
+    <TextBlock x:Name="Message" TextWrapping="Wrap" Margin="0,5"/>
+  </StackPanel>
+</UserControl>
