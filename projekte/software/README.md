@@ -12,6 +12,10 @@ Lokaler Prototyp für mandantenfähige Geschäftsanwendungen mit NestJS, TypeScr
 
 **Status:** Entwicklung und lokale Verifikation; kein vollständiges ERP und keine Produktionsfreigabe.
 
+## [Weitere Python-Prototypen](python-prototypen/README.md)
+
+Experimente zu Sprachassistenz, Geodaten, Spielen und Fahrzeugoberflächen; Entwicklungsstände und ungeklärte Rechte sind gekennzeichnet.
+
 ## [Python-Textadventures](python-textadventures/README.md)
 
 Ältere Konsolenspiele mit Inventar, Spielfiguren und experimentellen Ereignisabläufen; als historische Lernprojekte dokumentiert.
