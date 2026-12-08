@@ -1,0 +1,17 @@
+# Software und Fertigungswerkzeuge
+
+## PCB Studio / PCB-CAM
+
+Experimenteller Workflow für die Vorbereitung gefräster Leiterplatten: Gerber- und Bohrdaten werden für Kandidaten-Fräsjobs und Vorschauen verarbeitet. Eine Oberfläche unterstützt die Betrachtung von Werkzeugwegen und GRBL-Abläufen.
+
+**Status:** Prototyp. Die vorhandene Dokumentation unterscheidet simulierte Tests von einer Prüfung an einer realen Maschine; eine Fertigungsfreigabe ist daraus nicht abzuleiten.
+
+## Enterprise Suite
+
+Lokaler Prototyp für mandantenfähige Geschäftsanwendungen mit NestJS, TypeScript und PostgreSQL. Untersucht werden unter anderem Identitätsprüfung, Mandantentrennung auf Datenbankebene, transaktionales Audit und ein begrenzter browserbasierter Arbeitsbereich.
+
+**Status:** Entwicklung und lokale Verifikation; kein vollständiges ERP und keine Produktionsfreigabe.
+
+## Kleine Programmierprojekte
+
+Eine Sammlung von Lern- und Experimentierprojekten, darunter Spiele in Python und eine Visualisierung des Josephus-Problems. Einige Programme sind unvollständig oder enthalten bekannte Fehler.
