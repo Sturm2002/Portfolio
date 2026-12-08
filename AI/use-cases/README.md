@@ -10,7 +10,7 @@ Die Gesprächshistorie belegt durchgeführte Läufe, aber auch Unterbrechungen u
 
 Ein älteres [Python-Sprachassistentenprojekt](../voice-assistant/README.md) untersucht Sprachverarbeitung, Absichtserkennung und die Anbindung eines lokalen Sprachmodells. Ausgewählte Kernbausteine sind mit Offline-Tests veröffentlicht; ein aktueller vollständiger Funktionsnachweis liegt nicht vor.
 
-## Lokale KI-Triage
+## [Lokale KI-Triage](local-triage/README.md)
 
 Ein experimenteller Workflow bindet ein lokal ausgeführtes Qwen-Modell für begrenzte Klassifikations- und Bewertungsaufgaben ein. In früheren Tests wurde reale Inferenz erprobt. Das Modell ist Software Dritter; seine Bewertung dient als Entscheidungshilfe und ist weder ein Tatsachennachweis noch eine Handlungsfreigabe.
 
