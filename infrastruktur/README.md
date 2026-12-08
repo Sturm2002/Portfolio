@@ -36,7 +36,7 @@ Die Bestandsaufnahme vom 8. Dezember 2026 zeigt die folgenden Gäste. Der angege
 | 212 | `CircuitBreaker` | Läuft | Laut Gastname und Tags Dienst zur Infrastrukturvisualisierung; Funktionsumfang und Datenquellen sind nicht geprüft. |
 | 401 | `omniroute-failback-401` | Gestoppt | Abgeschalteter Failback-Klon von OmniRoute mit getrenntem Netzwerk; kein unabhängiges externes Backup. |
 
-## [Hermes Agent: lokal und auf Proxmox](hermes/README.md)
+## [Hermes Agent: lokal und auf Proxmox](../AI/hermes/README.md)
 
 Die lokale Windows-Installation und eine separate Ubuntu-VM im Homelab werden dort näher beschrieben.
 
