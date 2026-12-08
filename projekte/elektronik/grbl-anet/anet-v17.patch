@@ -1,0 +1,1206 @@
+diff --git a/src/config.h b/src/config.h
+index e6e8fba..ee3f289 100644
+--- a/src/config.h
++++ b/src/config.h
+@@ -37,40 +37,14 @@
+ //#define DEFAULTS_GENERIC
+ //#define CPU_MAP_2560_INITIAL
+ 
+-// To use with ENDER-2 board
+-#define DEFAULTS_ENDER_2
+-#ifdef DEFAULTS_ENDER_2
+-    #ifndef DEFAULTS_RAMPS_BOARD
+-        #define DEFAULTS_RAMPS_BOARD // Schaltet die RAMPS-Logik für die anderen 8 Dateien mit ein!
+-    #endif
+-#endif
+-#define CPU_MAP_MELZI_CREALITY
+-
+-
+-// To use with RAMPS 1.4 Board, comment out the above defines and uncomment the next two defines
+-//#define DEFAULTS_RAMPS_BOARD       
+-//#define CPU_MAP_MELZI_CREALITY    
++// Anet V1.7, three axes, conservative defaults.
++#define DEFAULTS_ANET_A8_PLUS
++#define CPU_MAP_ANET_V17
++#define MULTIPORT_STEPPERS
+ 
+-// Serial baud rate
+-// #define BAUD_RATE 230400
+ #define BAUD_RATE 115200
+-
+-// Axis array index values. Must start with 0 and be continuous.
+-#ifdef DEFAULTS_RAMPS_BOARD
+-  // 4, 5 & 6 axis support only for RAMPS 1.4 (for the moment :-)...)
+-  #define N_AXIS 4            // Number of axes
+-  #define N_AXIS_LINEAR 4     // Number of linears axis
+-#else
+-  #define N_AXIS 3            // Number of axes = 3 if not DEFAULTS_RAMPS_BOARD
+-#endif
+-
+-// Axis array index values. Must start with 0 and be continuous.
+-#ifdef DEFAULTS_ENDER_2
+-  // 4, 5 & 6 axis support only for RAMPS 1.4 (for the moment :-)...)
+-  #define N_AXIS 3            // Number of axes
+-  #define N_AXIS_LINEAR 3     // Number of linears axis
+-#endif
+-
++#define N_AXIS 3
++#define N_AXIS_LINEAR 3
+ 
+ #define AXIS_1 0        // Axis indexing value. Must start with 0 and be continuous.
+ #define AXIS_1_NAME 'X' // Axis names must be in X, Y, Z, A, B, C, U, V & W.
+@@ -102,7 +76,7 @@
+ // SPINDLE_PWM_ON_D8 => 0-12v 16 bits PWM on RAMPS D8
+ // SPINDLE_PWM_ON_D6 => 0-5v 8bits PWM on RAMPS Servo 2 signal (Mega 2560 D6)
+ // Uncomment the line which correspond to your hardware
+-#define SPINDLE_PWM_ON_D8
++// #define SPINDLE_PWM_ON_D8
+ // #define SPINDLE_PWM_ON_D6
+ 
+ // Renaming axis doesn't change their number. By default, the status report give axis values in
+@@ -191,7 +165,7 @@
+ // on separate pin, but homed in one cycle. Also, it should be noted that the function of hard limits
+ // will not be affected by pin sharing.
+ // NOTE: Defaults are set for a traditional 3-axis CNC machine. Z-axis first to clear, followed by X & Y.
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+   #if N_AXIS == 4 // 4 axis : homing
+     #define HOMING_CYCLE_0 (1<<AXIS_3) // Home Z axis first to clear workspace.
+     #define HOMING_CYCLE_2 (1<<AXIS_1) // Home X axis
+@@ -308,21 +282,21 @@
+ // normally-open(NO) and normally-closed(NC) switches installed on their machine.
+ // NOTE: PLEASE DO NOT USE THIS, unless you have a situation that needs it.
+ // #define INVERT_LIMIT_PIN_MASK ((1<<X_LIMIT_BIT)|(1<<Y_LIMIT_BIT)) // Default disabled. Uncomment to enable.
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+   // Enable the following line to inverse logical behaviour (Normaly Open / Normaly Closed)
+   // of some min limit switches attached.
+   //#define INVERT_MIN_LIMIT_PIN_MASK ((1<<AXIS_1) | (1<<AXIS_2) | (1<<AXIS_3))
+   // Enable the following line to inverse logical behaviour (Normaly Open / Normaly Closed)
+   // of some max limit switches attached.
+-  #define INVERT_MAX_LIMIT_PIN_MASK ((1<<AXIS_1) | (1<<AXIS_2) | (1<<AXIS_3) | (1<<AXIS_4))
++  // #define INVERT_MAX_LIMIT_PIN_MASK ((1<<AXIS_1) | (1<<AXIS_2) | (1<<AXIS_3))
+ #endif
+-#ifdef DEFAULTS_ENDER_2
++#ifdef CPU_MAP_ANET_V17
+   // Enable the following line to inverse logical behaviour (Normaly Open / Normaly Closed)
+   // of some min limit switches attached.
+   #define INVERT_MIN_LIMIT_PIN_MASK ((1<<AXIS_1) | (1<<AXIS_2) | (1<<AXIS_3))
+   // Enable the following line to inverse logical behaviour (Normaly Open / Normaly Closed)
+   // of some max limit switches attached.
+-  // #define INVERT_MAX_LIMIT_PIN_MASK ((1<<AXIS_1) | (1<<AXIS_2) | (1<<AXIS_3) | (1<<AXIS_4))
++  // // #define INVERT_MAX_LIMIT_PIN_MASK ((1<<AXIS_1) | (1<<AXIS_2) | (1<<AXIS_3))
+ #endif
+ 
+ // Inverts the spindle enable pin from low-disabled/high-enabled to low-enabled/high-disabled. Useful
+diff --git a/src/coolant_control.c b/src/coolant_control.c
+index 5100fd7..8a9a23d 100644
+--- a/src/coolant_control.c
++++ b/src/coolant_control.c
+@@ -23,8 +23,8 @@
+ 
+ void coolant_init()
+ {
+-  COOLANT_FLOOD_DDR |= (1 << COOLANT_FLOOD_BIT); // Configure as output pin.
+-  COOLANT_MIST_DDR |= (1 << COOLANT_MIST_BIT); // Configure as output pin.
++  // Disabled: no coolant hardware connected. // Configure as output pin.
++  // Disabled: do not configure retired outputs. // Configure as output pin.
+   coolant_stop();
+ }
+ 
+@@ -32,22 +32,7 @@ void coolant_init()
+ // Returns current coolant output state. Overrides may alter it from programmed state.
+ uint8_t coolant_get_state()
+ {
+-  uint8_t cl_state = COOLANT_STATE_DISABLE;
+-  #ifdef INVERT_COOLANT_FLOOD_PIN
+-    if (bit_isfalse(COOLANT_FLOOD_PORT,(1 << COOLANT_FLOOD_BIT))) {
+-  #else
+-    if (bit_istrue(COOLANT_FLOOD_PORT,(1 << COOLANT_FLOOD_BIT))) {
+-  #endif
+-    cl_state |= COOLANT_STATE_FLOOD;
+-  }
+-  #ifdef INVERT_COOLANT_MIST_PIN
+-    if (bit_isfalse(COOLANT_MIST_PORT,(1 << COOLANT_MIST_BIT))) {
+-  #else
+-    if (bit_istrue(COOLANT_MIST_PORT,(1 << COOLANT_MIST_BIT))) {
+-  #endif
+-    cl_state |= COOLANT_STATE_MIST;
+-  }
+-  return(cl_state);
++  return COOLANT_STATE_DISABLE;
+ }
+ 
+ 
+@@ -56,14 +41,14 @@ uint8_t coolant_get_state()
+ void coolant_stop()
+ {
+   #ifdef INVERT_COOLANT_FLOOD_PIN
+-    COOLANT_FLOOD_PORT |= (1 << COOLANT_FLOOD_BIT);
++    // no-op
+   #else
+-    COOLANT_FLOOD_PORT &= ~(1 << COOLANT_FLOOD_BIT);
++    // no-op
+   #endif
+   #ifdef INVERT_COOLANT_MIST_PIN
+-    COOLANT_MIST_PORT |= (1 << COOLANT_MIST_BIT);
++    // no-op
+   #else
+-    COOLANT_MIST_PORT &= ~(1 << COOLANT_MIST_BIT);
++    // no-op
+   #endif
+ }
+ 
+@@ -78,29 +63,29 @@ void coolant_set_state(uint8_t mode)
+   
+   if (mode & COOLANT_FLOOD_ENABLE) {
+     #ifdef INVERT_COOLANT_FLOOD_PIN
+-      COOLANT_FLOOD_PORT &= ~(1 << COOLANT_FLOOD_BIT);
++      // no-op
+     #else
+-      COOLANT_FLOOD_PORT |= (1 << COOLANT_FLOOD_BIT);
++      // no-op
+     #endif
+ 	} else {
+ 	  #ifdef INVERT_COOLANT_FLOOD_PIN
+-			COOLANT_FLOOD_PORT |= (1 << COOLANT_FLOOD_BIT);
++			// no-op
+ 		#else
+-			COOLANT_FLOOD_PORT &= ~(1 << COOLANT_FLOOD_BIT);
++			// no-op
+ 		#endif
+ 	}
+   
+ 	if (mode & COOLANT_MIST_ENABLE) {
+ 		#ifdef INVERT_COOLANT_MIST_PIN
+-			COOLANT_MIST_PORT &= ~(1 << COOLANT_MIST_BIT);
++			// no-op
+ 		#else
+-			COOLANT_MIST_PORT |= (1 << COOLANT_MIST_BIT);
++			// no-op
+ 		#endif
+ 	} else {
+ 		#ifdef INVERT_COOLANT_MIST_PIN
+-			COOLANT_MIST_PORT |= (1 << COOLANT_MIST_BIT);
++			// no-op
+ 		#else
+-			COOLANT_MIST_PORT &= ~(1 << COOLANT_MIST_BIT);
++			// no-op
+ 		#endif
+ 	}
+ 	
+diff --git a/src/cpu_map.h b/src/cpu_map.h
+index 24199d9..649aa33 100644
+--- a/src/cpu_map.h
++++ b/src/cpu_map.h
+@@ -426,189 +426,96 @@
+ */
+ 
+ 
+-#ifdef CPU_MAP_MELZI_CREALITY
+-
+-#include "nuts_bolts.h"
+-
+-  // Serial port interrupt vectors
+-  #define SERIAL_RX USART0_RX_vect
+-  #define SERIAL_UDRE USART0_UDRE_vect
+-  
+-  // Define ports and pins
+-  #define DDR(port) DDR##port
+-  #define _DDR(port) DDR(port)
+-  #define PORT(port) PORT##port
+-  #define _PORT(port) PORT(port)
+-  #define PIN(pin) PIN##pin
+-  #define _PIN(pin) PIN(pin)
+-  
+-  // Define step pulse output pins.  
+-  #define STEP_PORT_0 D
+-  #define STEP_PORT_1 C
+-  #define STEP_PORT_2 B
+-  #define STEP_PORT_3 B
+-  #define STEP_BIT_0 7  // X Step - Pin D7
+-  #define STEP_BIT_1 6  // Y Step - Pin C6
+-  #define STEP_BIT_2 3  // Z Step - Pin B3
+-  #define STEP_BIT_3 1  // E Step (Y') - Pin B1
+-  #define _STEP_BIT(i) STEP_BIT_##i
+-  #define STEP_BIT(i) _STEP_BIT(i)
+-  #define STEP_DDR(i) _DDR(STEP_PORT_##i)
+-  #define _STEP_PORT(i) _PORT(STEP_PORT_##i)
+-  #define STEP_PORT(i) _STEP_PORT(i)
+-  #define STEP_PIN(i) _PIN(STEP_PORT_##i)
+-
+-  // Define step direction output pins.
+-  #define DIRECTION_PORT_0 C
+-  #define DIRECTION_PORT_1 C
+-  #define DIRECTION_PORT_2 B
+-  #define DIRECTION_PORT_3 B
+-  #define DIRECTION_BIT_0 5 // X Dir - Pin C5
+-  #define DIRECTION_BIT_1 7 // Y Dir - Pin C7
+-  #define DIRECTION_BIT_2 2 // Z Dir - Pin B2
+-  #define DIRECTION_BIT_3 0 // E Dir (Y') - Pin B0
+-  #define _DIRECTION_BIT(i) DIRECTION_BIT_##i
+-  #define DIRECTION_BIT(i) _DIRECTION_BIT(i)
+-  #define DIRECTION_DDR(i) _DDR(DIRECTION_PORT_##i)
+-  #define _DIRECTION_PORT(i) _PORT(DIRECTION_PORT_##i)
+-  #define DIRECTION_PORT(i) _DIRECTION_PORT(i)
+-  #define DIRECTION_PIN(i) _PIN(DIRECTION_PORT_##i)
+-
+-  // Define stepper driver enable/disable output pin.
+-  #define STEPPER_DISABLE_PORT_0 D
+-  #define STEPPER_DISABLE_PORT_1 D
+-  #define STEPPER_DISABLE_PORT_2 A
+-  #define STEPPER_DISABLE_PORT_3 D
+-  #define STEPPER_DISABLE_BIT_0 6 // X Enable - Pin D6 Shared XY/Y'
+-  #define STEPPER_DISABLE_BIT_1 6 // Y Enable - Pin D6 Shared XY/Y'
+-  #define STEPPER_DISABLE_BIT_2 5 // Z Enable - Pin D6
+-  #define STEPPER_DISABLE_BIT_3 6 // E Enable - Pin D6 Shared XY/Y'
+-  #define STEPPER_DISABLE_BIT(i) STEPPER_DISABLE_BIT_##i
+-  #define STEPPER_DISABLE_DDR(i) _DDR(STEPPER_DISABLE_PORT_##i)
+-  #define STEPPER_DISABLE_PORT(i) _PORT(STEPPER_DISABLE_PORT_##i)
+-  #define STEPPER_DISABLE_PIN(i) _PIN(STEPPER_DISABLE_PORT_##i)
+-
+-  //// Define homing/hard limit switch input pins and limit interrupt vectors. 
+-  #ifdef DEFAULTS_ENDER_2 
+-    #define MIN_LIMIT_PORT_0 C  // X Limit Min - Pin C2
+-    #define MIN_LIMIT_BIT_0 2  
+-    #define MIN_LIMIT_PORT_1 C  // Y Limit Min - Pin C3
+-    #define MIN_LIMIT_BIT_1 3  
+-    #define MIN_LIMIT_PORT_2 C  // Z Limit Min - Pin C4
+-    #define MIN_LIMIT_BIT_2 4  
+-    #define MIN_LIMIT_PORT_3 A  // E Limit Min - Pin A7 - Y'
+-    #define MIN_LIMIT_BIT_3 7  
+-
+-    #define MAX_LIMIT_PORT_0 C
+-    #define MAX_LIMIT_BIT_0 2
+-    #define MAX_LIMIT_PORT_1 C
+-    #define MAX_LIMIT_BIT_1 3
+-    #define MAX_LIMIT_PORT_2 C
+-    #define MAX_LIMIT_BIT_2 4
+-    #define MAX_LIMIT_PORT_3 A  // E Limit Min - Pin A7 - Y'
+-    #define MAX_LIMIT_BIT_3 7  
+-  #else
+-    #define MIN_LIMIT_PORT_0 C
+-    #define MIN_LIMIT_BIT_0 1   // X Limit Min - Pin C1
+-    #define MIN_LIMIT_PORT_1 A
+-    #define MIN_LIMIT_BIT_1 3   // Y Limit Min - Pin A3
+-    #define MIN_LIMIT_PORT_2 A
+-    #define MIN_LIMIT_BIT_2 1   // Z Limit Min - Pin A1
+-    #define MIN_LIMIT_PORT_3 A
+-    #define MIN_LIMIT_BIT_3 3   // E Limit Min - Pin A3 - Y'
+-
+-    #define MAX_LIMIT_PORT_0 C
+-    #define MAX_LIMIT_PORT_1 C
+-    #define MAX_LIMIT_PORT_2 C
+-    #define MAX_LIMIT_PORT_3 A
+-    #define MAX_LIMIT_BIT_0 2 // X Limit Max - Pin D2 - Encoder Ch. A
+-    #define MAX_LIMIT_BIT_1 3 // Y Limit Max - Pin D3 - Encoder Ch. B
+-    #define MAX_LIMIT_BIT_2 4 // Z Limit Max - Pin C0 - Encoder Button
+-    #define MAX_LIMIT_BIT_3 7 // E Limit Max - Pin D3 - Encoder Ch. B - Y'
+-  #endif
+-
+-  #define _MIN_LIMIT_BIT(i) MIN_LIMIT_BIT_##i
+-  #define MIN_LIMIT_BIT(i) _MIN_LIMIT_BIT(i)
+-  #define MIN_LIMIT_DDR(i) _DDR(MIN_LIMIT_PORT_##i)
+-  #define MIN_LIMIT_PORT(i) _PORT(MIN_LIMIT_PORT_##i)
+-  #define MIN_LIMIT_PIN(i) _PIN(MIN_LIMIT_PORT_##i)
+-
+-  #define _MAX_LIMIT_BIT(i) MAX_LIMIT_BIT_##i
+-  #define MAX_LIMIT_BIT(i) _MAX_LIMIT_BIT(i)
+-  #define MAX_LIMIT_DDR(i) _DDR(MAX_LIMIT_PORT_##i)
+-  #define MAX_LIMIT_PORT(i) _PORT(MAX_LIMIT_PORT_##i)
+-  #define MAX_LIMIT_PIN(i) _PIN(MAX_LIMIT_PORT_##i)
+-
+-  #define DISABLE_HW_LIMITS_INTERRUPT
+-
+-  // Define spindle enable and spindle direction output pins.
+-  // #define SPINDLE_ENABLE_DDR      DDRD
+-  // #define SPINDLE_ENABLE_PORT     PORTD
+-  // #define SPINDLE_ENABLE_BIT      4 // D4
+-  // #define SPINDLE_DIRECTION_DDR   DDRD
+-  // #define SPINDLE_DIRECTION_PORT  PORTD
+-  // #define SPINDLE_DIRECTION_BIT   5 // D5
+-
+-  // Define flood and mist coolant enable output pins.
+-  #define COOLANT_FLOOD_DDR   DDRB
+-  #define COOLANT_FLOOD_PORT  PORTB
+-  #define COOLANT_FLOOD_BIT   4 // MEGA2560 Digital Pin 10 - Ramps 1.4 12v output
+-  #define COOLANT_MIST_DDR    DDRD
+-  #define COOLANT_MIST_PORT   PORTD
+-  #define COOLANT_MIST_BIT    5 // MEGA2560 Digital Pin B4 - Ramps 1.4 12v output
+-
+-  // Define user-control CONTROLs (cycle start, reset, feed hold) input pins.
+-  // NOTE: All CONTROLs pins must be on the same port and not on a port with other input pins (limits).
+-  // #define CONTROL_DDR       DDRK
+-  // #define CONTROL_PIN       PINK
+-  // #define CONTROL_PORT      PORTK
+-  // #define CONTROL_RESET_BIT         1  // Pin A9 - RAMPS Aux 2 Port
+-  // #define CONTROL_FEED_HOLD_BIT     2  // Pin A10 - RAMPS Aux 2 Port
+-  // #define CONTROL_CYCLE_START_BIT   3  // Pin A11 - RAMPS Aux 2 Port
+-  // #define CONTROL_SAFETY_DOOR_BIT   4  // Pin A12 - RAMPS Aux 2 Port
+-  // #define CONTROL_INT       PCIE2  // Pin change interrupt enable pin
+-  // #define CONTROL_INT_vect  PCINT2_vect
+-  // #define CONTROL_PCMSK     PCMSK2 // Pin change interrupt register
+-  // #define CONTROL_MASK      ((1<<CONTROL_RESET_BIT)|(1<<CONTROL_FEED_HOLD_BIT)|(1<<CONTROL_CYCLE_START_BIT)|(1<<CONTROL_SAFETY_DOOR_BIT))
+-
+-  // Define probe switch input pin. BEDTEMP = A6
+-  #define PROBE_DDR       DDRA
+-  #define PROBE_PIN       PINA
+-  #define PROBE_PORT      PORTA
+-  #ifdef DEFAULTS_ENDER_2
+-    #define PROBE_BIT     2  // CHECK-Header (Pin 35 / PA2)
+-  #else
+-    #define PROBE_BIT     6  // Standard Melzi: BEDTEMP (A6)
+-  #endif
+-  #define PROBE_MASK      (1<<PROBE_BIT)
+-
+-  // Advanced Configuration Below You should not need to touch these variables
+-  // Set Timer up to use TIMER4B which is attached to Digital Pin 8 - Ramps 1.4 12v output with heat sink
+-  #define SPINDLE_PWM_MAX_VALUE     1024.0 // Translates to about 1.9 kHz PWM frequency at 1/8 prescaler
+-  #ifndef SPINDLE_PWM_MIN_VALUE
+-  #define SPINDLE_PWM_MIN_VALUE   1   // Must be greater than zero.
+-  #endif
+-  #define SPINDLE_PWM_OFF_VALUE     0
+-  #define SPINDLE_PWM_RANGE         (SPINDLE_PWM_MAX_VALUE-SPINDLE_PWM_MIN_VALUE)
+-
+-  //Control Digital Pin 6 which is Servo 2 signal pin on Ramps 1.4 board
+-  // #define SPINDLE_TCCRA_REGISTER    TCCR4A
+-  // #define SPINDLE_TCCRB_REGISTER    TCCR4B
+-  // #define SPINDLE_OCR_REGISTER      OCR4C
+-  // #define SPINDLE_COMB_BIT          COM4C1
+-
+-  // 1/8 Prescaler, 16-bit Fast PWM mode
+-  // #define SPINDLE_TCCRA_INIT_MASK ((1<<WGM40) | (1<<WGM41))
+-  // #define SPINDLE_TCCRB_INIT_MASK ((1<<WGM42) | (1<<WGM43) | (1<<CS41)) 
+-  // #define SPINDLE_OCRA_REGISTER   OCR4A // 16-bit Fast PWM mode requires top reset value stored here.
+-  // #define SPINDLE_OCRA_TOP_VALUE  0x0400 // PWM counter reset value. Should be the same as PWM_MAX_VALUE in hex.
+-
+-  // Define spindle output pins.
+-  // #define SPINDLE_PWM_DDR   DDRB
+-  // #define SPINDLE_PWM_PORT  PORTB
+-  // #define SPINDLE_PWM_BIT   4 // MEGA2560 Digital Pin 8 
+-
+-
++#ifdef CPU_MAP_ANET_V17
++#define SERIAL_RX USART0_RX_vect
++#define SERIAL_UDRE USART0_UDRE_vect
++// Anet V1.0/V1.7 pin map: Marlin pins_ANET_10.h, MCU port mapping.
++// Logical X drives the E0 socket: STEP PB1, DIR PB0, ENABLE PD6.
++// Y PC6/PC7 and Z PB3/PB2 unchanged; Z ENABLE PA5.
++// X limit remains the physical X switch on PC2.
++#define DDR(port) DDR##port
++#define _DDR(port) DDR(port)
++#define PORT(port) PORT##port
++#define _PORT(port) PORT(port)
++#define PIN(port) PIN##port
++#define _PIN(port) PIN(port)
++#define STEP_PORT_0 B
++#define STEP_PORT_1 C
++#define STEP_PORT_2 B
++#define STEP_BIT_0 1
++#define STEP_BIT_1 6
++#define STEP_BIT_2 3
++#define _STEP_BIT(i) STEP_BIT_##i
++#define STEP_BIT(i) _STEP_BIT(i)
++#define STEP_DDR(i) _DDR(STEP_PORT_##i)
++#define STEP_PORT(i) _PORT(STEP_PORT_##i)
++#define STEP_PIN(i) _PIN(STEP_PORT_##i)
++#define DIRECTION_PORT_0 B
++#define DIRECTION_PORT_1 C
++#define DIRECTION_PORT_2 B
++#define DIRECTION_BIT_0 0
++#define DIRECTION_BIT_1 7
++#define DIRECTION_BIT_2 2
++#define _DIRECTION_BIT(i) DIRECTION_BIT_##i
++#define DIRECTION_BIT(i) _DIRECTION_BIT(i)
++#define DIRECTION_DDR(i) _DDR(DIRECTION_PORT_##i)
++#define DIRECTION_PORT(i) _PORT(DIRECTION_PORT_##i)
++#define DIRECTION_PIN(i) _PIN(DIRECTION_PORT_##i)
++#define STEPPER_DISABLE_PORT_0 D
++#define STEPPER_DISABLE_PORT_1 D
++#define STEPPER_DISABLE_PORT_2 A
++#define STEPPER_DISABLE_BIT_0 6
++#define STEPPER_DISABLE_BIT_1 6
++#define STEPPER_DISABLE_BIT_2 5
++#define STEPPER_DISABLE_BIT(i) STEPPER_DISABLE_BIT_##i
++#define STEPPER_DISABLE_DDR(i) _DDR(STEPPER_DISABLE_PORT_##i)
++#define STEPPER_DISABLE_PORT(i) _PORT(STEPPER_DISABLE_PORT_##i)
++#define STEPPER_DISABLE_PIN(i) _PIN(STEPPER_DISABLE_PORT_##i)
++#define MIN_LIMIT_PORT_0 C
++#define MIN_LIMIT_PORT_1 C
++#define MIN_LIMIT_PORT_2 C
++#define MIN_LIMIT_BIT_0 2
++#define MIN_LIMIT_BIT_1 3
++#define MIN_LIMIT_BIT_2 4
++#define MAX_LIMIT_PORT_0 C
++#define MAX_LIMIT_PORT_1 C
++#define MAX_LIMIT_PORT_2 C
++#define MAX_LIMIT_BIT_0 2
++#define MAX_LIMIT_BIT_1 3
++#define MAX_LIMIT_BIT_2 4
++#define _MIN_LIMIT_BIT(i) MIN_LIMIT_BIT_##i
++#define MIN_LIMIT_BIT(i) _MIN_LIMIT_BIT(i)
++#define MIN_LIMIT_DDR(i) _DDR(MIN_LIMIT_PORT_##i)
++#define MIN_LIMIT_PORT(i) _PORT(MIN_LIMIT_PORT_##i)
++#define MIN_LIMIT_PIN(i) _PIN(MIN_LIMIT_PORT_##i)
++#define _MAX_LIMIT_BIT(i) MAX_LIMIT_BIT_##i
++#define MAX_LIMIT_BIT(i) _MAX_LIMIT_BIT(i)
++#define MAX_LIMIT_DDR(i) _DDR(MAX_LIMIT_PORT_##i)
++#define MAX_LIMIT_PORT(i) _PORT(MAX_LIMIT_PORT_##i)
++#define MAX_LIMIT_PIN(i) _PIN(MAX_LIMIT_PORT_##i)
++#define DISABLE_HW_LIMITS_INTERRUPT
++// Anet bed output PD4, logic HIGH turns the bed MOSFET ON.
++#define SPINDLE_ENABLE_DDR DDRD
++#define SPINDLE_ENABLE_PORT PORTD
++#define SPINDLE_ENABLE_BIT 4
++// Disable unused coolant outputs on the retired fan/hotend channels.
++#define COOLANT_FLOOD_DDR DDRB
++#define COOLANT_FLOOD_PORT PORTB
++#define COOLANT_FLOOD_BIT 4
++#define COOLANT_MIST_DDR DDRD
++#define COOLANT_MIST_PORT PORTD
++#define COOLANT_MIST_BIT 5
++// Bed thermistor PA6 repurposed as probe input.
++#define PROBE_DDR DDRA
++#define PROBE_PIN PINA
++#define PROBE_PORT PORTA
++#define PROBE_BIT 6
++#define PROBE_MASK (1<<PROBE_BIT)
++#define SPINDLE_PWM_MAX_VALUE 255.0
++#define SPINDLE_PWM_MIN_VALUE 1
++#define SPINDLE_PWM_OFF_VALUE 0
++#define SPINDLE_PWM_RANGE (SPINDLE_PWM_MAX_VALUE-SPINDLE_PWM_MIN_VALUE)
+ #endif
+ 
++
+ #endif
+diff --git a/src/defaults.h b/src/defaults.h
+index c7a01c5..a458bd6 100644
+--- a/src/defaults.h
++++ b/src/defaults.h
+@@ -453,7 +453,7 @@
+   #define DEFAULT_HOMING_PULLOFF 1.0 // mm
+ #endif
+ 
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef DEFAULTS_ANET_A8_PLUS
+   // Generic conservative settings for a RAMP CNC machine. You must update these yourself. 
+   // Keep in mind that Grbl is highly efficient and settings can be significantly different.
+   // Especially when optimizing for a different CNC task like going from 3d printing to 
+@@ -572,8 +572,8 @@
+       #define DEFAULT_AXIS6_MAX_TRAVEL DEFAULT_AXIS5_MAX_TRAVEL
+     #endif
+   #endif
+-  #define DEFAULT_SPINDLE_RPM_MAX 12000 // rpm
+-  #define DEFAULT_SPINDLE_RPM_MIN 550.0 // rpm
++  #define DEFAULT_SPINDLE_RPM_MAX 1000.0 // S units are only a digital on/off threshold
++  #define DEFAULT_SPINDLE_RPM_MIN 0.0 // digital switch
+   #define DEFAULT_STEP_PULSE_MICROSECONDS 10
+   #define DEFAULT_STEPPING_INVERT_MASK 0
+   #define DEFAULT_DIRECTION_INVERT_MASK 0
+@@ -584,11 +584,11 @@
+   #define DEFAULT_REPORT_INCHES 0 // false
+   #define DEFAULT_INVERT_ST_ENABLE 0 // false
+   #define DEFAULT_INVERT_LIMIT_PINS 0 // false
+-  #define DEFAULT_SOFT_LIMIT_ENABLE 1 // true
++  #define DEFAULT_SOFT_LIMIT_ENABLE 0 // false
+   #define DEFAULT_HARD_LIMIT_ENABLE 0 // false
+   #define DEFAULT_INVERT_PROBE_PIN 0 // false
+   #define DEFAULT_LASER_MODE 0 // false
+-  #define DEFAULT_HOMING_ENABLE 1 // true
++  #define DEFAULT_HOMING_ENABLE 0 // false
+   #define DEFAULT_HOMING_DIR_MASK 0 // move positive dir
+   #define DEFAULT_HOMING_FEED_RATE 100.0 // mm/min
+   #define DEFAULT_HOMING_SEEK_RATE 500.0 // mm/min
+diff --git a/src/limits.c b/src/limits.c
+index adab677..349036f 100644
+--- a/src/limits.c
++++ b/src/limits.c
+@@ -32,7 +32,7 @@
+ 
+ void limits_init()
+ {
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     // Set as input pins
+     MIN_LIMIT_DDR(0) &= ~(1<<MIN_LIMIT_BIT(0));
+     MIN_LIMIT_DDR(1) &= ~(1<<MIN_LIMIT_BIT(1));
+@@ -137,7 +137,7 @@ void limits_init()
+         WDTCSR = (1<<WDP0); // Set time-out at ~32msec.
+       #endif
+     #endif // DISABLE_HW_LIMITS_INTERRUPT
+-  #else // DEFAULTS_RAMPS_BOARD
++  #else // MULTIPORT_STEPPERS
+     LIMIT_DDR &= ~(LIMIT_MASK); // Set as input pins
+ 
+     #ifdef DISABLE_LIMIT_PIN_PULL_UP
+@@ -158,14 +158,14 @@ void limits_init()
+       WDTCSR |= (1<<WDCE) | (1<<WDE);
+       WDTCSR = (1<<WDP0); // Set time-out at ~32msec.
+     #endif
+-  #endif // DEFAULTS_RAMPS_BOARD
++  #endif // MULTIPORT_STEPPERS
+ }
+ 
+ 
+ // Disables hard limits.
+ void limits_disable()
+ {
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+ #ifndef DISABLE_HW_LIMITS_INTERRUPT
+       LIMIT_PCMSK &= ~LIMIT_MASK;  // Disable specific pins of the Pin Change Interrupt
+       PCICR &= ~(1 << LIMIT_INT);  // Disable Pin Change Interrupt
+@@ -173,10 +173,10 @@ void limits_disable()
+   #else
+     LIMIT_PCMSK &= ~LIMIT_MASK;  // Disable specific pins of the Pin Change Interrupt
+     PCICR &= ~(1 << LIMIT_INT);  // Disable Pin Change Interrupt
+-  #endif // DEFAULTS_RAMPS_BOARD
++  #endif // MULTIPORT_STEPPERS
+ }
+ 
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+ #if N_AXIS == 4
+     static volatile uint8_t * const max_limit_pins[N_AXIS] = {&MAX_LIMIT_PIN(0), &MAX_LIMIT_PIN(1), &MAX_LIMIT_PIN(2), &MAX_LIMIT_PIN(3)};
+     static volatile uint8_t * const min_limit_pins[N_AXIS] = {&MIN_LIMIT_PIN(0), &MIN_LIMIT_PIN(1), &MIN_LIMIT_PIN(2), &MIN_LIMIT_PIN(3)};
+@@ -198,41 +198,24 @@ void limits_disable()
+     static const uint8_t max_limit_bits[N_AXIS] = {MAX_LIMIT_BIT(0), MAX_LIMIT_BIT(1), MAX_LIMIT_BIT(2)};
+     static const uint8_t min_limit_bits[N_AXIS] = {MIN_LIMIT_BIT(0), MIN_LIMIT_BIT(1), MIN_LIMIT_BIT(2)};
+   #endif
+-#endif // DEFAULTS_RAMPS_BOARD
++#endif // MULTIPORT_STEPPERS
+ 
+ // Returns limit state as a bit-wise uint8 variable. Each bit indicates an axis limit, where
+ // triggered is 1 and not triggered is 0. Invert mask is applied. Axes are defined by their
+ // number in bit position, i.e. AXIS_3 is (1<<2) or bit 2, and AXIS_2 is (1<<1) or bit 1.
+ uint8_t limits_get_state()
+ {
+-#ifdef DEFAULTS_RAMPS_BOARD
+-    uint8_t limit_state_max = 0;
+-    uint8_t limit_state_min = 0;
+-    uint8_t pin;
++#ifdef MULTIPORT_STEPPERS
++    uint8_t limit_state = 0;
+     uint8_t idx;
+-    #ifdef INVERT_LIMIT_PIN_MASK
+-      #error "INVERT_LIMIT_PIN_MASK is not implemented, use INVERT_<MAX|MIN>_LIMIT_PIN_MASK"
+-    #endif
+-
+     for (idx = 0; idx < N_AXIS; idx++) {
+-        // MAX-Limits (falls vorhanden)
+-        pin = *max_limit_pins[idx] & (1 << max_limit_bits[idx]);
+-        if (!pin) { limit_state_max |= (1 << idx); } // Wenn 0V (Kontakt zu), dann Bit setzen
+-
+-        // MIN-Limits (X=C2, Y=C3, Z=C4)
+-        pin = *min_limit_pins[idx] & (1 << min_limit_bits[idx]);
+-        if (!pin) { limit_state_min |= (1 << idx); } // Wenn 0V (Kontakt zu), dann Bit setzen
+-    }
+-
+-    uint8_t limit_state = (limit_state_max | limit_state_min);
+-
+-    // Invertierung ($5) sauber über XOR lösen
+-    if (bit_istrue(settings.flags, BITFLAG_INVERT_LIMIT_PINS)) {
+-        return (limit_state ^ 0b00000111);      // Dreht nur X, Y, Z um
++      // Anet has a single switch per axis, mirrored in min/max pin tables.
++      if (!(*min_limit_pins[idx] & (1 << min_limit_bits[idx]))) limit_state |= (1 << idx);
+     }
++    if (bit_istrue(settings.flags, BITFLAG_INVERT_LIMIT_PINS)) limit_state ^= 0x07;
+     return limit_state;
+ 
+-  #else //ifdef DEFAULTS_RAMPS_BOARD
++  #else //ifdef MULTIPORT_STEPPERS
+     uint8_t limit_state = 0;
+     uint8_t pin = (LIMIT_PIN & LIMIT_MASK);
+     #ifdef INVERT_LIMIT_PIN_MASK
+@@ -246,10 +229,10 @@ uint8_t limits_get_state()
+       }
+     }
+     return(limit_state);
+-  #endif //ifdef DEFAULTS_RAMPS_BOARD
++  #endif //ifdef MULTIPORT_STEPPERS
+ }
+ 
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+ #ifndef DISABLE_HW_LIMITS_INTERRUPT
+     #error "HW limits interrupts are not implemented"
+   #endif
+@@ -279,7 +262,7 @@ uint8_t limits_get_state()
+       }
+     }
+   #endif
+-#else // DEFAULTS_RAMPS_BOARD
++#else // MULTIPORT_STEPPERS
+ // This is the Limit Pin Change Interrupt, which handles the hard limit feature. A bouncing
+ // limit switch can cause a lot of problems, like false readings and multiple interrupt calls.
+ // If a switch is triggered at all, something bad has happened and treat it as such, regardless
+@@ -331,9 +314,9 @@ uint8_t limits_get_state()
+       }
+     }
+   #endif
+-#endif // DEFAULTS_RAMPS_BOARD
++#endif // MULTIPORT_STEPPERS
+ 
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+     static uint8_t axislock_active(uint8_t *axislock)
+   {
+     uint8_t res = 0;
+@@ -347,7 +330,7 @@ uint8_t limits_get_state()
+ 
+     return res;
+   }
+-#endif // DEFAULTS_RAMPS_BOARD
++#endif // MULTIPORT_STEPPERS
+ 
+ 
+ // Homes the specified cycle axes, sets the machine position, and performs a pull-off motion after
+@@ -391,7 +374,7 @@ void limits_go_home(uint8_t cycle_mask)
+   bool approach = true;
+   float homing_rate = settings.homing_seek_rate;
+ 
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+     uint8_t limit_state, n_active_axis;
+     uint8_t axislock[N_AXIS];
+     do {
+@@ -635,7 +618,7 @@ void limits_go_home(uint8_t cycle_mask)
+         homing_rate = settings.homing_seek_rate;
+       }
+     } while (n_cycle-- > 0);
+-  #endif // DEFAULTS_RAMPS_BOARD
++  #endif // MULTIPORT_STEPPERS
+ 
+   // The active cycle axes should now be homed and machine limits have been located. By
+   // default, Grbl defines machine space as all negative, as do most CNCs. Since limit switches
+diff --git a/src/planner.c b/src/planner.c
+index f5c749c..5f03fc9 100644
+--- a/src/planner.c
++++ b/src/planner.c
+@@ -380,11 +380,11 @@ uint8_t plan_buffer_line(float *target, plan_line_data_t *pl_data)
+     unit_vec[idx] = delta_mm; // Store unit vector numerator
+ 
+     // Set direction bits. Bit enabled always means direction is negative.
+-    #ifdef DEFAULTS_RAMPS_BOARD
++    #ifdef MULTIPORT_STEPPERS
+       if (delta_mm < 0.0 ) { block->direction_bits[idx] |= get_direction_pin_mask(idx); }
+     #else
+       if (delta_mm < 0.0 ) { block->direction_bits |= get_direction_pin_mask(idx); }
+-    #endif // DEFAULTS_RAMPS_BOARD
++    #endif // MULTIPORT_STEPPERS
+   }
+ 
+   // Bail if this is a zero-length block. Highly unlikely to occur.
+diff --git a/src/planner.h b/src/planner.h
+index d9d8e22..c55b62c 100644
+--- a/src/planner.h
++++ b/src/planner.h
+@@ -53,11 +53,11 @@ typedef struct {
+   // NOTE: Used by stepper algorithm to execute the block correctly. Do not alter these values.
+   uint32_t steps[N_AXIS];    // Step count along each axis
+   uint32_t step_event_count; // The maximum step axis count and number of steps required to complete this block.
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     uint8_t direction_bits[N_AXIS];    // The direction bit set for this block (refers to *_DIRECTION_BIT in config.h)
+   #else
+     uint8_t direction_bits;    // The direction bit set for this block (refers to *_DIRECTION_BIT in config.h)
+-  #endif // DEFAULTS_RAMPS_BOARD
++  #endif // MULTIPORT_STEPPERS
+   // Block condition data to ensure correct execution depending on states and overrides.
+   uint8_t condition;      // Block bitflag variable defining block run conditions. Copied from pl_line_data.
+   int32_t line_number;  // Block line number for real-time reporting. Copied from pl_line_data.
+diff --git a/src/settings.c b/src/settings.c
+index 8b450c5..08c5ca6 100644
+--- a/src/settings.c
++++ b/src/settings.c
+@@ -287,9 +287,11 @@ uint8_t settings_store_global_setting(uint8_t parameter, float value) {
+         } else { settings.flags &= ~BITFLAG_SOFT_LIMIT_ENABLE; }
+         break;
+       case 21:
+-        if (int_value) { settings.flags |= BITFLAG_HARD_LIMIT_ENABLE; }
+-        else { settings.flags &= ~BITFLAG_HARD_LIMIT_ENABLE; }
+-        limits_init(); // Re-init to immediately change. NOTE: Nice to have but could be problematic later.
++        // This port does not implement a hard-limit interrupt on the Anet map.
++        // Never report hard limits as enabled when they cannot halt motion.
++        if (int_value) { return(STATUS_INVALID_STATEMENT); }
++        settings.flags &= ~BITFLAG_HARD_LIMIT_ENABLE;
++        limits_init();
+         break;
+       case 22:
+         if (int_value) { settings.flags |= BITFLAG_HOMING_ENABLE; }
+@@ -325,13 +327,15 @@ void settings_init() {
+     settings_restore(SETTINGS_RESTORE_ALL); // Force restore all EEPROM data.
+     report_grbl_settings();
+   }
++  // A prior build may have persisted $21=1; this map has no hard-limit ISR.
++  settings.flags &= ~BITFLAG_HARD_LIMIT_ENABLE;
+ }
+ 
+ 
+ // Returns step pin mask according to Grbl internal axis indexing.
+ uint8_t get_step_pin_mask(uint8_t axis_idx)
+ {
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     if ( axis_idx == AXIS_1 ) { return((1<<STEP_BIT(AXIS_1))); }
+     if ( axis_idx == AXIS_2 ) { return((1<<STEP_BIT(AXIS_2))); }
+     #if N_AXIS > 3
+@@ -348,14 +352,14 @@ uint8_t get_step_pin_mask(uint8_t axis_idx)
+     if ( axis_idx == AXIS_1 ) { return((1<<X_STEP_BIT)); }
+     if ( axis_idx == AXIS_2 ) { return((1<<Y_STEP_BIT)); }
+     return((1<<Z_STEP_BIT));
+-  #endif // DEFAULTS_RAMPS_BOARD
++  #endif // MULTIPORT_STEPPERS
+ }
+ 
+ 
+ // Returns direction pin mask according to Grbl internal axis indexing.
+ uint8_t get_direction_pin_mask(uint8_t axis_idx)
+ {
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     if ( axis_idx == AXIS_1 ) { return((1<<DIRECTION_BIT(AXIS_1))); }
+     if ( axis_idx == AXIS_2 ) { return((1<<DIRECTION_BIT(AXIS_2))); }
+     #if N_AXIS > 3
+@@ -372,13 +376,13 @@ uint8_t get_direction_pin_mask(uint8_t axis_idx)
+     if ( axis_idx == AXIS_1 ) { return((1<<X_DIRECTION_BIT)); }
+     if ( axis_idx == AXIS_2 ) { return((1<<Y_DIRECTION_BIT)); }
+     return((1<<Z_DIRECTION_BIT));
+-  #endif // DEFAULTS_RAMPS_BOARD
++  #endif // MULTIPORT_STEPPERS
+ }
+ 
+ 
+ // Returns limit pin mask according to Grbl internal axis indexing.
+ 
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+ uint8_t get_min_limit_pin_mask(uint8_t axis_idx)
+   {
+     if ( axis_idx == AXIS_1 ) { return((1<<MIN_LIMIT_BIT(AXIS_1))); }
+@@ -417,5 +421,5 @@ uint8_t get_min_limit_pin_mask(uint8_t axis_idx)
+     if ( axis_idx == AXIS_2 ) { return((1<<Y_LIMIT_BIT)); }
+     return((1<<Z_LIMIT_BIT));
+   }
+-#endif //DEFAULTS_RAMPS_BOARD
++#endif //MULTIPORT_STEPPERS
+ 
+diff --git a/src/spindle_control.c b/src/spindle_control.c
+index 72ea96b..290c547 100644
+--- a/src/spindle_control.c
++++ b/src/spindle_control.c
+@@ -22,75 +22,30 @@
+ #include "grbl.h"
+ 
+ 
+-static float pwm_gradient; // Precalulated value to speed up rpm to PWM conversions.
+-
+-
+ void spindle_init()
+-{    
+-  // Configure variable spindle PWM and enable pin, if required.
+-  // SPINDLE_PWM_DDR |= (1<<SPINDLE_PWM_BIT); // Configure as PWM output pin.
+-  // SPINDLE_TCCRA_REGISTER = SPINDLE_TCCRA_INIT_MASK; // Configure PWM output compare timer
+-  // SPINDLE_TCCRB_REGISTER = SPINDLE_TCCRB_INIT_MASK;
+-  // SPINDLE_OCRA_REGISTER = SPINDLE_OCRA_TOP_VALUE; // Set the top value for 16-bit fast PWM mode
+-  // SPINDLE_ENABLE_DDR |= (1<<SPINDLE_ENABLE_BIT); // Configure as output pin.
+-  // SPINDLE_DIRECTION_DDR |= (1<<SPINDLE_DIRECTION_BIT); // Configure as output pin.
+-
+-  pwm_gradient = SPINDLE_PWM_RANGE/(settings.rpm_max-settings.rpm_min);
++{
++  // Latch OFF before enabling output, avoiding startup glitches.
++  SPINDLE_ENABLE_PORT &= ~(1<<SPINDLE_ENABLE_BIT);
++  SPINDLE_ENABLE_DDR |= (1<<SPINDLE_ENABLE_BIT);
++  // DIGITAL ON/OFF spindle: S0/M5 = OFF, any positive S with M3 = ON.
++  // Keep the reference path free of PWM timer ownership.
+   spindle_stop();
+ }
+ 
+-
+ uint8_t spindle_get_state()
+ {
+-  // #ifdef INVERT_SPINDLE_ENABLE_PIN
+-  //   if (bit_isfalse(SPINDLE_ENABLE_PORT,(1<<SPINDLE_ENABLE_BIT)) && (SPINDLE_TCCRA_REGISTER & (1<<SPINDLE_COMB_BIT))) {
+-  // #else
+-  //   if (bit_istrue(SPINDLE_ENABLE_PORT,(1<<SPINDLE_ENABLE_BIT)) && (SPINDLE_TCCRA_REGISTER & (1<<SPINDLE_COMB_BIT))) {
+-  // #endif
+-  //   if (SPINDLE_DIRECTION_PORT & (1<<SPINDLE_DIRECTION_BIT)) { return(SPINDLE_STATE_CCW); }
+-  //   else { return(SPINDLE_STATE_CW); }
+-  // }
+-	return(SPINDLE_STATE_DISABLE);
++  return (SPINDLE_ENABLE_PORT & (1<<SPINDLE_ENABLE_BIT)) ? SPINDLE_STATE_CW : SPINDLE_STATE_DISABLE;
+ }
+ 
+-
+-// Disables the spindle and sets PWM output to zero when PWM variable spindle speed is enabled.
+-// Called by various main program and ISR routines. Keep routine small, fast, and efficient.
+-// Called by spindle_init(), spindle_set_speed(), spindle_set_state(), and mc_reset().
+ void spindle_stop()
+ {
+-  // SPINDLE_TCCRA_REGISTER &= ~(1<<SPINDLE_COMB_BIT); // Disable PWM. Output voltage is zero.
+-  // #ifdef INVERT_SPINDLE_ENABLE_PIN
+-  //   SPINDLE_ENABLE_PORT |= (1<<SPINDLE_ENABLE_BIT);  // Set pin to high
+-  // #else
+-  //   SPINDLE_ENABLE_PORT &= ~(1<<SPINDLE_ENABLE_BIT); // Set pin to low
+-  // #endif
++  SPINDLE_ENABLE_PORT &= ~(1<<SPINDLE_ENABLE_BIT);
+ }
+ 
+-
+-// Sets spindle speed PWM output and enable pin, if configured. Called by spindle_set_state()
+-// and stepper ISR. Keep routine small and efficient.
+ void spindle_set_speed(uint16_t pwm_value)
+ {
+-  // SPINDLE_OCR_REGISTER = pwm_value; // Set PWM output level.
+-  // #ifdef SPINDLE_ENABLE_OFF_WITH_ZERO_SPEED
+-  //   if (pwm_value == SPINDLE_PWM_OFF_VALUE) {
+-  //     spindle_stop();
+-  //   } else {
+-  //     SPINDLE_TCCRA_REGISTER |= (1<<SPINDLE_COMB_BIT); // Ensure PWM output is enabled.
+-  //     #ifdef INVERT_SPINDLE_ENABLE_PIN
+-  //       SPINDLE_ENABLE_PORT &= ~(1<<SPINDLE_ENABLE_BIT);
+-  //     #else
+-  //       SPINDLE_ENABLE_PORT |= (1<<SPINDLE_ENABLE_BIT);
+-  //     #endif
+-  //   }
+-  // #else
+-  //   if (pwm_value == SPINDLE_PWM_OFF_VALUE) {
+-  //     SPINDLE_TCCRA_REGISTER &= ~(1<<SPINDLE_COMB_BIT); // Disable PWM. Output voltage is zero.
+-  //   } else {
+-  //     SPINDLE_TCCRA_REGISTER |= (1<<SPINDLE_COMB_BIT); // Ensure PWM output is enabled.
+-  //   }
+-  // #endif
++  if (pwm_value == SPINDLE_PWM_OFF_VALUE) spindle_stop();
++  else SPINDLE_ENABLE_PORT |= (1<<SPINDLE_ENABLE_BIT);
+ }
+ 
+ 
+@@ -142,28 +97,10 @@ void spindle_set_speed(uint16_t pwm_value)
+   // Called by spindle_set_state() and step segment generator. Keep routine small and efficient.
+ uint16_t spindle_compute_pwm_value(float rpm) // Mega2560 PWM register is 16-bit.
+ {
+-	uint16_t pwm_value;
+-	rpm *= (0.010*sys.spindle_speed_ovr); // Scale by spindle speed override value.
+-	// Calculate PWM register value based on rpm max/min settings and programmed rpm.
+-	if ((settings.rpm_min >= settings.rpm_max) || (rpm >= settings.rpm_max)) {
+-	  // No PWM range possible. Set simple on/off spindle control pin state.
+-	  sys.spindle_speed = settings.rpm_max;
+-	  pwm_value = SPINDLE_PWM_MAX_VALUE;
+-	} else if (rpm <= settings.rpm_min) {
+-	  if (rpm == 0.0) { // S0 disables spindle
+-		sys.spindle_speed = 0.0;
+-		pwm_value = SPINDLE_PWM_OFF_VALUE;
+-	  } else { // Set minimum PWM output
+-		sys.spindle_speed = settings.rpm_min;
+-		pwm_value = SPINDLE_PWM_MIN_VALUE;
+-	  }
+-	} else { 
+-	  // Compute intermediate PWM value with linear spindle speed model.
+-	  // NOTE: A nonlinear model could be installed here, if required, but keep it VERY light-weight.
+-	  sys.spindle_speed = rpm;
+-	  pwm_value = floor((rpm-settings.rpm_min)*pwm_gradient) + SPINDLE_PWM_MIN_VALUE;
+-	}
+-	return(pwm_value);
++  // Digital output only: S is accepted by the parser but does not set duty cycle.
++  // The actual rotational speed is neither controlled nor measured.
++  sys.spindle_speed = rpm;
++  return rpm > 0.0f ? 1 : 0;
+ }
+ 
+ #endif  
+@@ -174,6 +111,8 @@ uint16_t spindle_compute_pwm_value(float rpm) // Mega2560 PWM register is 16-bit
+ void spindle_set_state(uint8_t state, float rpm)
+ {
+   if (sys.abort) { return; } // Block during abort.
++  // Reject reverse spindle commands; this two-wire output only supports forward rotation.
++  if (state == SPINDLE_ENABLE_CCW) { spindle_stop(); return; }
+   if (state == SPINDLE_DISABLE) { // Halt or set spindle direction and rpm.
+   
+     sys.spindle_speed = 0.0;
+@@ -193,13 +132,8 @@ void spindle_set_state(uint8_t state, float rpm)
+     }
+     spindle_set_speed(spindle_compute_pwm_value(rpm));
+ 
+-    #ifndef SPINDLE_ENABLE_OFF_WITH_ZERO_SPEED
+-      #ifdef INVERT_SPINDLE_ENABLE_PIN
+-        SPINDLE_ENABLE_PORT &= ~(1<<SPINDLE_ENABLE_BIT);
+-      #else
+-        // SPINDLE_ENABLE_PORT |= (1<<SPINDLE_ENABLE_BIT);
+-      #endif   
+-    #endif
++    // Digital spindle output is controlled solely by spindle_set_speed().
++
+   
+   }
+   
+diff --git a/src/stepper.c b/src/stepper.c
+index 07db58d..d20c312 100644
+--- a/src/stepper.c
++++ b/src/stepper.c
+@@ -58,7 +58,7 @@
+ // NOTE: This data is copied from the prepped planner blocks so that the planner blocks may be
+ // discarded when entirely consumed and completed by the segment buffer. Also, AMASS alters this
+ // data for its own use.
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+ typedef struct {
+     uint32_t steps[N_AXIS];
+     uint32_t step_event_count;
+@@ -114,7 +114,7 @@ typedef struct {
+            counter_z;
+   #endif
+   #ifdef STEP_PULSE_DELAY
+-    #ifdef DEFAULTS_RAMPS_BOARD
++    #ifdef MULTIPORT_STEPPERS
+       uint8_t step_bits[N_AXIS];  // Stores out_bits output to complete the step pulse delay
+     #else
+       uint8_t step_bits;  // Stores out_bits output to complete the step pulse delay
+@@ -123,7 +123,7 @@ typedef struct {
+ 
+   uint8_t execute_step;     // Flags step execution for each interrupt.
+   uint8_t step_pulse_time;  // Step pulse reset time after step rise
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     uint8_t step_outbits[N_AXIS];         // The next stepping-bits to be output
+     uint8_t dir_outbits[N_AXIS];
+   #else
+@@ -147,7 +147,7 @@ static uint8_t segment_buffer_head;
+ static uint8_t segment_next_head;
+ 
+ // Step and direction port invert masks.
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+ static uint8_t step_port_invert_mask[N_AXIS];
+   static uint8_t dir_port_invert_mask[N_AXIS];
+ #else
+@@ -238,18 +238,18 @@ static st_prep_t prep;
+ // Stepper state initialization. Cycle should only start if the st.cycle_start flag is
+ // enabled. Startup init and limits call this function but shouldn't start the cycle.
+ 
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+ int idx;
+ #endif // Ramps Board
+ 
+ void st_wake_up()
+ {
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     int idx;
+   #endif // Ramps Board
+ 
+   // Enable stepper drivers.
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     if (bit_istrue(settings.flags,BITFLAG_INVERT_ST_ENABLE)) {
+       STEPPER_DISABLE_PORT(0) |= (1 << STEPPER_DISABLE_BIT(0));
+       STEPPER_DISABLE_PORT(1) |= (1 << STEPPER_DISABLE_BIT(1));
+@@ -321,7 +321,7 @@ void st_go_idle()
+     pin_state = true; // Override. Disable steppers.
+   }
+   if (bit_istrue(settings.flags,BITFLAG_INVERT_ST_ENABLE)) { pin_state = !pin_state; } // Apply pin invert.
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     if (pin_state) {
+       STEPPER_DISABLE_PORT(0) |= (1 << STEPPER_DISABLE_BIT(0));
+       STEPPER_DISABLE_PORT(1) |= (1 << STEPPER_DISABLE_BIT(1));
+@@ -406,13 +406,13 @@ void st_go_idle()
+ // with probing and homing cycles that require true real-time positions.
+ ISR(TIMER1_COMPA_vect)
+ {
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+     int i;
+   #endif // Ramps Board
+ 
+   if (busy) { return; } // The busy-flag is used to avoid reentering this interrupt
+ 
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+   // Adding limit check status to implement hardware limits for RAMPS
+     // outside the changepin interrupt wich cannot be used
+     #ifdef ENABLE_RAMPS_HW_LIMITS
+@@ -423,7 +423,7 @@ ISR(TIMER1_COMPA_vect)
+   #endif // Ramps Board
+ 
+   // Set the direction pins a couple of nanoseconds before we step the steppers
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+       DIRECTION_PORT(0) = (DIRECTION_PORT(0) & ~(1 << DIRECTION_BIT(0))) | st.dir_outbits[0];
+     DIRECTION_PORT(1) = (DIRECTION_PORT(1) & ~(1 << DIRECTION_BIT(1))) | st.dir_outbits[1];
+     DIRECTION_PORT(2) = (DIRECTION_PORT(2) & ~(1 << DIRECTION_BIT(2))) | st.dir_outbits[2];
+@@ -441,7 +441,7 @@ ISR(TIMER1_COMPA_vect)
+   #endif // Ramps Boafd
+ 
+   // Then pulse the stepping pins
+-#ifdef DEFAULTS_RAMPS_BOARD
++#ifdef MULTIPORT_STEPPERS
+ #ifdef STEP_PULSE_DELAY
+       st.step_bits[0] = (STEP_PORT(0) & ~(1 << STEP_BIT(0))) | st.step_outbits[0]; // Store out_bits to prevent overwriting.
+       st.step_bits[1] = (STEP_PORT(1) & ~(1 << STEP_BIT(1))) | st.step_outbits[1]; // Store out_bits to prevent overwriting.
+@@ -518,7 +518,7 @@ ISR(TIMER1_COMPA_vect)
+           st.counter_x = st.counter_y = st.counter_z = (st.exec_block->step_event_count >> 1);
+         #endif
+       }
+-      #ifdef DEFAULTS_RAMPS_BOARD
++      #ifdef MULTIPORT_STEPPERS
+         for (i = 0; i < N_AXIS; i++)
+           st.dir_outbits[i] = st.exec_block->direction_bits[i] ^ dir_port_invert_mask[i];
+       #else
+@@ -559,7 +559,7 @@ ISR(TIMER1_COMPA_vect)
+   if (sys_probe_state == PROBE_ACTIVE) { probe_state_monitor(); }
+ 
+   // Reset step out bits.
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     for (i = 0; i < N_AXIS; i++)
+       st.step_outbits[i] = 0;
+   #else
+@@ -572,7 +572,7 @@ ISR(TIMER1_COMPA_vect)
+   #else
+     st.counter_x += st.exec_block->steps[AXIS_1];
+   #endif
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     if (st.counter_x > st.exec_block->step_event_count) {
+       st.step_outbits[AXIS_1] |= (1<<STEP_BIT(AXIS_1));
+       st.counter_x -= st.exec_block->step_event_count;
+@@ -593,7 +593,7 @@ ISR(TIMER1_COMPA_vect)
+   #else
+     st.counter_y += st.exec_block->steps[AXIS_2];
+   #endif
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     if (st.counter_y > st.exec_block->step_event_count) {
+       st.step_outbits[AXIS_2] |= (1<<STEP_BIT(AXIS_2));
+       st.counter_y -= st.exec_block->step_event_count;
+@@ -613,7 +613,7 @@ ISR(TIMER1_COMPA_vect)
+   #else
+     st.counter_z += st.exec_block->steps[AXIS_3];
+   #endif
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     if (st.counter_z > st.exec_block->step_event_count) {
+       st.step_outbits[AXIS_3] |= (1<<STEP_BIT(AXIS_3));
+       st.counter_z -= st.exec_block->step_event_count;
+@@ -634,7 +634,7 @@ ISR(TIMER1_COMPA_vect)
+     #else
+       st.counter_4 += st.exec_block->steps[AXIS_4];
+     #endif
+-    #ifdef DEFAULTS_RAMPS_BOARD
++    #ifdef MULTIPORT_STEPPERS
+       if (st.counter_4 > st.exec_block->step_event_count) {
+         st.step_outbits[AXIS_4] |= (1<<STEP_BIT(AXIS_4));
+         st.counter_4 -= st.exec_block->step_event_count;
+@@ -649,7 +649,7 @@ ISR(TIMER1_COMPA_vect)
+     #else
+       st.counter_5 += st.exec_block->steps[AXIS_5];
+     #endif
+-    #ifdef DEFAULTS_RAMPS_BOARD
++    #ifdef MULTIPORT_STEPPERS
+       if (st.counter_5 > st.exec_block->step_event_count) {
+         st.step_outbits[AXIS_5] |= (1<<STEP_BIT(AXIS_5));
+         st.counter_5 -= st.exec_block->step_event_count;
+@@ -664,7 +664,7 @@ ISR(TIMER1_COMPA_vect)
+     #else
+       st.counter_6 += st.exec_block->steps[AXIS_6];
+     #endif
+-    #ifdef DEFAULTS_RAMPS_BOARD
++    #ifdef MULTIPORT_STEPPERS
+       if (st.counter_6 > st.exec_block->step_event_count) {
+         st.step_outbits[AXIS_6] |= (1<<STEP_BIT(AXIS_6));
+         st.counter_6 -= st.exec_block->step_event_count;
+@@ -675,7 +675,7 @@ ISR(TIMER1_COMPA_vect)
+   #endif // N_AXIS > 5
+ 
+   // During a homing cycle, lock out and prevent desired axes from moving.
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     for (i = 0; i < N_AXIS; i++)
+     if (sys.state == STATE_HOMING) { st.step_outbits[i] &= sys.homing_axis_lock[i]; }
+   #else
+@@ -687,7 +687,7 @@ ISR(TIMER1_COMPA_vect)
+     st.exec_segment = NULL;
+     if ( ++segment_buffer_tail == SEGMENT_BUFFER_SIZE) { segment_buffer_tail = 0; }
+   }
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     for (i = 0; i < N_AXIS; i++)
+       st.step_outbits[i] ^= step_port_invert_mask[i];  // Apply step port invert mask
+   #else
+@@ -711,7 +711,7 @@ ISR(TIMER1_COMPA_vect)
+ ISR(TIMER0_OVF_vect)
+ {
+   // Reset stepping pins (leave the direction pins)
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     STEP_PORT(0) = (STEP_PORT(0) & ~(1 << STEP_BIT(0))) | step_port_invert_mask[0];
+     STEP_PORT(1) = (STEP_PORT(1) & ~(1 << STEP_BIT(1))) | step_port_invert_mask[1];
+     STEP_PORT(2) = (STEP_PORT(2) & ~(1 << STEP_BIT(2))) | step_port_invert_mask[2];
+@@ -737,7 +737,7 @@ ISR(TIMER0_OVF_vect)
+   // st_wake_up() routine.
+   ISR(TIMER0_COMPA_vect)
+   {
+-    #ifdef DEFAULTS_RAMPS_BOARD
++    #ifdef MULTIPORT_STEPPERS
+       STEP_PORT(0) = st.step_bits[0]; // Begin step pulse.
+       STEP_PORT(1) = st.step_bits[1]; // Begin step pulse.
+       STEP_PORT(2) = st.step_bits[2]; // Begin step pulse.
+@@ -761,7 +761,7 @@ ISR(TIMER0_OVF_vect)
+ void st_generate_step_dir_invert_masks()
+ {
+   uint8_t idx;
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     for (idx=0; idx<N_AXIS; idx++) {
+       if (bit_istrue(settings.step_invert_mask,bit(idx))) { step_port_invert_mask[idx] = get_step_pin_mask(idx); }
+       else { step_port_invert_mask[idx] = 0; }
+@@ -783,7 +783,7 @@ void st_generate_step_dir_invert_masks()
+ // Reset and clear stepper subsystem variables
+ void st_reset()
+ {
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     uint8_t idx;
+   #endif // Ramps Board
+ 
+@@ -801,7 +801,7 @@ void st_reset()
+   busy = false;
+ 
+   st_generate_step_dir_invert_masks();
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     for (idx=0; idx<N_AXIS; idx++) {
+       st.dir_outbits[idx] = dir_port_invert_mask[idx]; // Initialize direction bits to default.
+     }
+@@ -840,7 +840,7 @@ void st_reset()
+ void stepper_init()
+ {
+   // Configure step and direction interface pins
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     STEP_DDR(0) |= 1<<STEP_BIT(0);
+     STEP_DDR(1) |= 1<<STEP_BIT(1);
+     STEP_DDR(2) |= 1<<STEP_BIT(2);
+@@ -1010,7 +1010,7 @@ void st_prep_buffer()
+         // segment buffer finishes the prepped block, but the stepper ISR is still executing it.
+         st_prep_block = &st_block_buffer[prep.st_block_index];
+         uint8_t idx;
+-        #ifdef DEFAULTS_RAMPS_BOARD
++        #ifdef MULTIPORT_STEPPERS
+           for (idx=0; idx<N_AXIS; idx++) {
+             st_prep_block->direction_bits[idx] = pl_block->direction_bits[idx];
+           }
+diff --git a/src/system.h b/src/system.h
+index 7ab51fd..52536e6 100644
+--- a/src/system.h
++++ b/src/system.h
+@@ -123,7 +123,7 @@ typedef struct {
+   uint8_t soft_limit;          // Tracks soft limit errors for the state machine. (boolean)
+   uint8_t step_control;        // Governs the step segment generator depending on system state.
+   uint8_t probe_succeeded;     // Tracks if last probing cycle was successful.
+-  #ifdef DEFAULTS_RAMPS_BOARD
++  #ifdef MULTIPORT_STEPPERS
+     uint8_t homing_axis_lock[N_AXIS];    // Locks axes when limits engage. Used as an axis motion mask in the stepper ISR.
+   #else
+     uint8_t homing_axis_lock;    // Locks axes when limits engage. Used as an axis motion mask in the stepper ISR.
