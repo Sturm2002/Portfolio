@@ -10,7 +10,7 @@ Entwurfsstudie für einen 12-V-Class-D-Autoverstärker mit KiCad-Schaltungsentwi
 
 **Status:** Entwicklung. Offene Integrations- und Leistungsfragen verhindern eine Freigabe für Leiterplattenfertigung oder Inbetriebnahme an einer Batterie.
 
-## GRBL-Anpassung für Anet-Hardware
+## [GRBL-Anpassung für Anet-Hardware](grbl-anet/README.md)
 
 Anpassung eines bestehenden GRBL-Ports an eine Anet-V1.7-Steuerung, einschließlich Zuordnung von Bewegungs- und Spindelfunktionen und Hinweisen zur sicheren Inbetriebnahme. Der Ausgangspunkt ist [deHarro/GRBL_1284P](https://github.com/deHarro/GRBL_1284P); GRBL selbst ist keine Eigenentwicklung.
 
