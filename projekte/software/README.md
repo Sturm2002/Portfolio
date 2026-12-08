@@ -12,6 +12,10 @@ Lokaler Prototyp für mandantenfähige Geschäftsanwendungen mit NestJS, TypeScr
 
 **Status:** Entwicklung und lokale Verifikation; kein vollständiges ERP und keine Produktionsfreigabe.
 
+## [Python-Textadventures](python-textadventures/README.md)
+
+Ältere Konsolenspiele mit Inventar, Spielfiguren und experimentellen Ereignisabläufen; als historische Lernprojekte dokumentiert.
+
 ## [Python-Klassiker: Spiele und Algorithmen](python-klassiker/README.md)
 
 Historische Python-Lernprojekte mit Quellcode, darunter Spiele und eine Visualisierung des Josephus-Problems. Einige Programme sind unvollständig oder enthalten bekannte Fehler.
