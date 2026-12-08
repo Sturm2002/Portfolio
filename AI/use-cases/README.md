@@ -6,6 +6,10 @@ Ein zeitgesteuerter Recherche-Workflow untersucht öffentliche Kleinanzeigen auf
 
 Die Gesprächshistorie belegt durchgeführte Läufe, aber auch Unterbrechungen und Abhängigkeit von externen Quellen und Modellverfügbarkeit. Ein dokumentierter Lauf ist kein Beweis für vollständige Marktübersicht, kontinuierlichen Betrieb oder fehlerfreie Bewertungen.
 
+## Sprachassistent-Prototyp
+
+Ein älteres [Python-Sprachassistentenprojekt](../../projekte/software/python-prototypen/README.md#sprachassistent--jarvis) untersucht Sprachverarbeitung, Absichtserkennung und die Anbindung eines lokalen Sprachmodells. Ein aktueller vollständiger Funktionsnachweis liegt für diese Übersicht nicht vor.
+
 ## Lokale KI-Triage
 
 Ein experimenteller Workflow bindet ein lokal ausgeführtes Qwen-Modell für begrenzte Klassifikations- und Bewertungsaufgaben ein. In früheren Tests wurde reale Inferenz erprobt. Das Modell ist Software Dritter; seine Bewertung dient als Entscheidungshilfe und ist weder ein Tatsachennachweis noch eine Handlungsfreigabe.
